@@ -1,0 +1,16 @@
+node_modules/
+.env
+data/*.sqlite*
+data/backups/
+public/uploads/*
+!public/uploads/.gitkeep
+test-results/
+playwright-report/
+*.log
+tmp/
+.vercel/
+ID VISUAL/
+LOGO/
+
+.vercel
+.env*

@@ -1,0 +1,42 @@
+export const categoryNames={eletrica:'Elétrica',hidraulica:'Hidráulica',instalacoes:'Instalações',manutencao:'Manutenção'};
+const paths={
+  phone:'M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L9 11a16 16 0 0 0 4 4l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z',
+  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  check:'m5 12 4 4L19 6',
+  house:'m3 10 9-7 9 7v10H3z M9 20v-7h6v7',
+  eletrica:'m13 2-9 12h7l-1 8 10-12h-7z',
+  hidraulica:'M12 2S4 11 4 15a8 8 0 0 0 16 0c0-4-8-13-8-13z M8 15a4 4 0 0 0 4 4',
+  instalacoes:'M3 3h18v14H3z M8 21h8 M12 17v4',
+  manutencao:'m14.7 6.3 3 3 3.2-3.2a6 6 0 0 1-7.6 7.6L5 22l-3-3 8.3-8.3a6 6 0 0 1 7.6-7.6z',
+  chat:'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z',
+  calendar:'M4 5h16v16H4z M16 3v4 M8 3v4 M4 11h16',
+  clipboard:'M9 4H5v17h14V4h-4 M9 2h6v5H9z M8 12h8 M8 16h6',
+  clock:'M12 8v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+  plus:'M12 5v14 M5 12h14',
+  close:'m6 6 12 12 M18 6 6 18',
+  menu:'M3 6h18 M3 12h18 M3 18h18',
+  chevron:'m6 9 6 6 6-6',
+  shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6'
+};
+export function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="${paths[name]||paths.house}"/></svg>`;}
+export const waUrl=(settings,message='Olá! Encontrei a Mota e Motta pelo site e gostaria de solicitar um orçamento.')=>`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(message)}`;
+export function origin(settings){return (process.env.SITE_URL||settings.siteUrl||(process.env.VERCEL_ENV==='production'&&process.env.VERCEL_PROJECT_PRODUCTION_URL?`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`:'')).replace(/\/$/,'');}
+export function routes(data){return [ ...data.pages.map(p=>({path:p.id==='inicio'?'/':`/${p.id}`,type:p.id,entry:p})),...data.services.filter(x=>x.published).map(entry=>({path:`/${entry.slug}`,type:'service',entry})),...data.cities.filter(x=>x.published).map(entry=>({path:`/${entry.slug}`,type:'city',entry})),...data.articles.filter(x=>x.published).map(entry=>({path:`/blog/${entry.slug}`,type:'article',entry})) ];}
+export function context(data,route) {
+ const settings=data.settings,base=origin(settings),canonical=base?`${base}${route.path}`:'',entry=route.entry;
+ const services=data.services.filter(s=>s.published),categories=services.filter(s=>s.isCategory),cities=data.cities.filter(c=>c.published),articles=data.articles.filter(a=>a.published);
+ const home=route.type==='inicio', title=home?settings.heroTitle:route.type==='city'?`Marido de aluguel em ${entry.name}`:entry.title;
+ const breadcrumbs=[{name:'Início',url:'/'}];
+ if(route.type==='service')breadcrumbs.push({name:'Serviços',url:'/servicos'});
+ if(route.type==='city')breadcrumbs.push({name:'Áreas de atendimento',url:'/areas-de-atendimento'});
+ if(route.type==='article')breadcrumbs.push({name:'Blog',url:'/blog'});
+ if(!home) breadcrumbs.push({name:route.type==='city'?entry.name:entry.title,url:route.path});
+ const faqs=route.type==='service'?entry.faqs:route.type==='city'?data.faqs.filter(f=>f.published&&[3,4,5,6,9,10].some(i=>f.id===`faq-${i}`)):data.faqs.filter(f=>f.published);
+ const organization={'@type':['HomeAndConstructionBusiness','Organization'],...(base?{'@id':`${base}/#business`,url:base,logo:new URL(settings.logo,base).href}:{}),name:settings.name,telephone:`+${settings.whatsapp}`,areaServed:cities.map(c=>({'@type':'City',name:c.name})),sameAs:[settings.googleMaps,settings.instagram,settings.facebook].filter(Boolean),...(settings.openingHours.length?{openingHours:settings.openingHours}:{})};
+ const graph=[organization,{'@type':'WebSite',name:settings.name,inLanguage:'pt-BR',...(base?{url:base,'@id':`${base}/#website`}:{})}];
+ if(canonical&&!home)graph.push({'@type':'BreadcrumbList',itemListElement:breadcrumbs.map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,item:base+b.url}))});
+ if(['service','city'].includes(route.type))graph.push({'@type':'Service',name:title,description:entry.intro,provider:base?{'@id':`${base}/#business`}:{'@type':'Organization',name:settings.name},areaServed:route.type==='city'?{'@type':'City',name:entry.name}:organization.areaServed,...(canonical?{url:canonical}:{})});
+ if(route.type==='article')graph.push({'@type':'Article',headline:entry.title,description:entry.intro,datePublished:`${entry.date}T09:00:00-03:00`,author:{'@type':'Organization',name:settings.name,...(base?{url:base}:{})},...(base?{image:new URL(entry.image,base).href,mainEntityOfPage:canonical}:{})});
+ if(['inicio','service','city'].includes(route.type)&&faqs.length)graph.push({'@type':'FAQPage',mainEntity:faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
+ return {settings,route,entry,title,home,canonical,indexable:Boolean(base)&&process.env.VERCEL_ENV!=='preview'&&route.type!=='404',metaTitle:entry.metaTitle,metaDescription:entry.metaDescription,ogImage:base?new URL(entry.image||settings.heroImage,base).href:'',breadcrumbs,services,categories,cities,articles,projects:data.projects.filter(p=>p.published),reviews:data.reviews.filter(r=>r.published&&r.authorized),faqs,categoryNames,articleCategories:[...new Set(articles.map(a=>a.category))],wa:waUrl(settings),phone:`tel:+${settings.whatsapp}`,year:new Date().getFullYear(),schema:JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c'),tracking:JSON.stringify({gaId:settings.gaId,gtmId:settings.gtmId,adsId:settings.adsId,adsLabel:settings.adsLabel,metaPixelId:settings.metaPixelId}).replace(/</g,'\\u003c')};
+}
