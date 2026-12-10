@@ -27,3 +27,20 @@ Domínio próprio, horários, perfis de redes sociais, fotos reais, avaliações
 ## Limites
 
 Não há promessa de posicionamento no Google. Os dados estruturados não incluem endereço físico ou notas inventadas. PageSpeed Insights exige medição no endereço publicado; os resultados de laboratório e de campo podem variar conforme rede, aparelho, disponibilidade da função e banco. A avaliação visual foi feita com capturas de navegador isolado, pois o navegador integrado não estava disponível.
+
+## Medição no endereço publicado
+
+URL: https://mota-e-motta.vercel.app
+
+Lighthouse móvel executado em 10/12/2026, configuração padrão de laboratório:
+
+| Categoria | Pontuação |
+| --- | ---: |
+| Desempenho | 100 |
+| Acessibilidade | 100 |
+| Boas práticas | 100 |
+| SEO | 100 |
+
+LCP: 1,4 s. FCP: 1,1 s. CLS: 0. TBT: 0 ms. Não foram apontadas oportunidades de carregamento nessa execução. Isso não é uma medição de usuários reais (CrUX), certificação jurídica ou garantia de pontuação futura.
+
+Para repetir: `node scripts/performance.js https://mota-e-motta.vercel.app`. O relatório JSON completo fica em `test-results/lighthouse-mobile.json`, fora do Git. `node scripts/verify-deployment.js` verifica HTTP, canonical, indexação e proteção do painel na produção.

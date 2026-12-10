@@ -58,7 +58,7 @@ export async function login(req,res) {
   if(!user || !valid) return res.status(401).json({error:'E-mail ou senha inválidos.'});
   const token=randomBytes(32).toString('hex'),csrfToken=randomBytes(32).toString('hex');
   await query('INSERT INTO sessions (id,user_id,csrf,expires) VALUES ($1,$2,$3,$4)',[digest(token),user.id,csrfToken,now+8*60*60*1000]);
-  res.cookie('mm_session',token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge:8*60*60*1000,path:'/admin'});
+  res.cookie('mm_session',token,{httpOnly:true,secure:Boolean(process.env.VERCEL)||process.env.NODE_ENV==='production',sameSite:'strict',maxAge:8*60*60*1000,path:'/admin'});
   res.json({ok:true});
 }
 export async function audit(req,action) {await query('INSERT INTO audit (id,actor,action,created) VALUES ($1,$2,$3,$4)',[randomUUID(),req.auth.email,action,Date.now()]);}

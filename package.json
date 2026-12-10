@@ -30,6 +30,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.11.0",
     "@playwright/test": "^1.57.0",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.8.0",
     "pdf-parse": "^2.4.5"
   },
   "overrides": {

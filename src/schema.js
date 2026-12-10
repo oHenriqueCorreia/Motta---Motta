@@ -32,7 +32,7 @@ export function validateContent(doc) {
     if(collection==='settings') schema.parse(doc.settings);
     else z.array(schema).max(1000).parse(doc[collection]);
   }
-  const paths = new Set(doc.pages.map(p=>p.id==='inicio'?'/':`/${p.id}`));
+  const paths = new Set(['/admin','/health','/solicitar-orcamento','/robots.txt','/sitemap.xml',...doc.pages.map(p=>p.id==='inicio'?'/':`/${p.id}`)]);
   for(const name of ['services','cities','articles']) {
     const ids=new Set();
     for(const row of doc[name]) {
