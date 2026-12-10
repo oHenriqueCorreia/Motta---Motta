@@ -2,7 +2,7 @@ import express from 'express';
 import nunjucks from 'nunjucks';
 import helmet from 'helmet';
 import compression from 'compression';
-import rateLimit from 'express-rate-limit';
+import {rateLimit} from 'express-rate-limit';
 import multer from 'multer';
 import sharp from 'sharp';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {readContent,writeContent,query,storageAvailable} from './store.js';
-import {session,requireAuth,requireAdmin,csrf,login,audit,createUser} from './auth.js';
+import {session,requireAuth,requireAdmin,csrf,login,audit,createUser,changePassword} from './auth.js';
 import {schemas} from './schema.js';
 import {context,routes,origin,waUrl,icon} from './presentation.js';
 
@@ -31,6 +31,7 @@ app.get('/health',(_req,res)=>res.json({ok:true}));
 app.use('/admin',(req,res,next)=>{res.set('Cache-Control','no-store');res.set('X-Robots-Tag','noindex, nofollow');next();},session);
 app.get('/admin', (req,res)=>res.render('admin.njk',{user:req.auth,available:storageAvailable()}));
 app.post('/admin/api/login',login);
+app.post('/admin/api/password',requireAuth,csrf,changePassword);
 app.post('/admin/api/logout',requireAuth,csrf,async(req,res)=>{await query('DELETE FROM sessions WHERE id=$1',[req.auth.id]);res.clearCookie('mm_session',{path:'/admin',httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production'});res.json({ok:true});});
 app.get('/admin/api/content',requireAuth,async(req,res)=>{const stored=await readContent();res.json({...stored,user:{email:req.auth.email,role:req.auth.role},csrf:req.auth.csrf});});
 app.put('/admin/api/content/:collection',requireAuth,csrf,async(req,res)=>{
@@ -38,6 +39,7 @@ app.put('/admin/api/content/:collection',requireAuth,csrf,async(req,res)=>{
   if(!Object.hasOwn(schemas,collection))return res.status(404).json({error:'Coleção inválida.'});
   if(collection==='settings'&&req.auth.role!=='admin')return res.status(403).json({error:'Somente administradores podem editar configurações.'});
   const {data}=await readContent();
+  if(collection!=='settings'&&!Array.isArray(req.body.items))return res.status(400).json({error:'Informe uma lista de itens.'});
   data[collection]=collection==='settings'?schemas[collection].parse(req.body.items):req.body.items.map(x=>schemas[collection].parse(x));
   const version=await writeContent(data,req.body.version);await audit(req,`Atualizou ${collection}`);res.json({ok:true,version});
 });

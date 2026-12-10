@@ -62,3 +62,12 @@ export async function login(req,res) {
   res.json({ok:true});
 }
 export async function audit(req,action) {await query('INSERT INTO audit (id,actor,action,created) VALUES ($1,$2,$3,$4)',[randomUUID(),req.auth.email,action,Date.now()]);}
+export async function changePassword(req,res) {
+ const current=String(req.body.currentPassword||''),next=String(req.body.newPassword||'');
+ if(next.length<12||next.length>256)return res.status(400).json({error:'A nova senha deve ter entre 12 e 256 caracteres.'});
+ const [user]=await query('SELECT hash FROM users WHERE id=$1',[req.auth.user_id]);
+ if(!user||!await verifyPassword(current.slice(0,256),user.hash))return res.status(400).json({error:'A senha atual não confere.'});
+ await query('UPDATE users SET hash=$1 WHERE id=$2',[await hashPassword(next),req.auth.user_id]);
+ await query('DELETE FROM sessions WHERE user_id=$1 AND id<>$2',[req.auth.user_id,req.auth.id]);
+ await audit(req,'Alterou a própria senha');res.json({ok:true});
+}

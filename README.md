@@ -37,7 +37,7 @@ Repositório: https://github.com/oHenriqueCorreia/Motta---Motta
 2. Conecte **Neon Postgres** pelo Marketplace ao projeto. Confirme a variável secreta `DATABASE_URL` em Production. Para previews, prefira um banco ou branch Neon separado.
 3. Conecte **Vercel Blob público** para fotos. A integração deve fornecer `BLOB_READ_WRITE_TOKEN` (ou a configuração OIDC suportada pelo SDK). Só imagens autorizadas são enviadas pelo painel.
 4. Configure `SITE_URL` com a origem HTTPS definitiva, sem barra final. Sem URL oficial, o ambiente local fica `noindex`. Em produção, a URL de produção fornecida pela Vercel pode ser usada como origem inicial. Previews sempre ficam `noindex`.
-5. Obtenha a configuração do banco localmente com o fluxo seguro da Vercel (`vercel env pull .env`, nunca publique esse arquivo). Execute `npm run admin:create` contra esse banco para criar o primeiro administrador. Não cole segredos no Git ou em mensagens.
+5. Obtenha a configuração do banco localmente com o fluxo seguro da Vercel (`vercel env pull .env.production.local --environment production`, nunca publique esse arquivo). Execute `node --env-file=.env.production.local scripts/create-admin.js` contra esse banco para criar o primeiro administrador. Mantenha esse arquivo separado da configuração de desenvolvimento. Não cole segredos no Git ou em mensagens.
 6. Publique e verifique `/health`, `/sitemap.xml`, `/robots.txt`, `/contato` e `/admin`. Cadastre o domínio no Search Console e envie o sitemap.
 
 Sem `DATABASE_URL` na Vercel, as páginas públicas usam o conteúdo inicial somente para leitura e o painel informa a conexão pendente. **Isso não substitui a configuração do banco para uma entrega administrável.** Não há tentativa de salvar dados no disco efêmero da Vercel. Localmente, SQLite oferece desenvolvimento sem dependência de serviços externos.
@@ -77,8 +77,9 @@ Revise a política de privacidade e os termos conforme os processos reais antes 
 npm run check
 npm test
 npm audit --omit=dev
+node node_modules/@playwright/test/cli.js test
 ```
 
 `check` renderiza todas as páginas e valida sintaxe, conteúdo, H1, links internos, imagens e JSON-LD. Os testes cobrem autorização, CSRF, persistência, conflitos de edição, privacidade, WhatsApp e SEO. Testes de navegador e resultados estão documentados em `docs/VALIDACAO.md`.
 
-Referências técnicas: [Express na Vercel](https://vercel.com/docs/frameworks/backend/express), [segurança do Express](https://expressjs.com/en/advanced/best-practice-security/), [dados de negócios locais do Google](https://developers.google.com/search/docs/appearance/structured-data/local-business).
+Referências técnicas: [Express na Vercel](https://vercel.com/docs/frameworks/backend/express), [segurança do Express](https://expressjs.com/en/advanced/best-practice-security/), [dados de negócios locais do Google](https://developers.google.com/search/docs/appearance/structured-data/local-business), [orientações de cookies da ANPD](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia_orientativo_cookies_e_protecao_de_dados_pessoais).

@@ -103,4 +103,6 @@ const articleData = [
  section('Conheça os canais oficiais','Consulte os serviços apresentados no site e o perfil oficial da empresa no Google. Use o telefone comercial para esclarecer dúvidas e confirme diretamente os detalhes do atendimento, sem se basear em preços ou prazos de terceiros.'),
  section('Combine os detalhes antes da visita','Confirme o escopo, materiais, acesso ao imóvel e condições do orçamento. Envie fotos quando puder, evitando expor documentos e pessoas. Na Mota e Motta, a conversa pode começar pelo formulário do site e continuar no WhatsApp.')]]
 ];
+seed.services.find(s=>s.slug==='marido-de-aluguel').metaTitle='Marido de aluguel: instalações e reparos | Mota e Motta';
+seed.cities.find(c=>c.id==='ararangua').metaTitle='Atendimento residencial em Araranguá | Mota e Motta';
 seed.articles = articleData.map(([slug,title,category,image,intro,sections])=>({id:slug,slug,title,category,intro,sections,image:`/images/${image}.webp`,imageAlt:`Fotografia ilustrativa para ${title.toLowerCase()}`,published:true,date:'2026-12-10',metaTitle:`${title} | Mota e Motta`,metaDescription:intro}));
