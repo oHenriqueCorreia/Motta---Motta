@@ -16,6 +16,8 @@ const paths={
   close:'m6 6 12 12 M18 6 6 18',
   menu:'M3 6h18 M3 12h18 M3 18h18',
   chevron:'m6 9 6 6 6-6',
+  pause:'M9 5v14 M15 5v14',
+  play:'M7 4.5v15l12-7.5z',
   shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6'
 };
 export function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="${paths[name]||paths.house}"/></svg>`;}

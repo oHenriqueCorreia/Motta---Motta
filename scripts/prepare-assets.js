@@ -30,6 +30,28 @@ for (const [name, id, width] of photographs) {
   await sharp(buffer).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 80, effort: 5 }).toFile(output);
 }
 
+// Background montage for the home hero: a blurred 4 × 3 grid of service photographs.
+// The blur is baked in so the browser downloads one small file and applies no filter.
+const collagePexels = ['5691617', '5691635', '5691605', '5691593', '5691629', '5691548'];
+const collageOutput = path.join(images, 'hero-colagem.webp');
+try { await fs.access(collageOutput); } catch {
+  const tileW = 480, tileH = 360;
+  const local = ['hero', 'eletrica', 'hidraulica', 'instalacoes', 'manutencao', 'about'].map((name) => fs.readFile(path.join(images, `${name}.webp`)));
+  const remote = collagePexels.map(async (id) => {
+    const response = await fetch(`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=800`, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error(`Failed to download collage photo ${id}: HTTP ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  });
+  const sources = await Promise.all([...local, ...remote]);
+  // Interleave local and new photographs so similar shots never sit side by side.
+  const order = [0, 6, 1, 7, 8, 2, 9, 3, 4, 10, 5, 11];
+  const tiles = await Promise.all(order.map((index) => sharp(sources[index]).rotate().resize(tileW, tileH, { fit: 'cover' }).toBuffer()));
+  const grid = await sharp({ create: { width: tileW * 4, height: tileH * 3, channels: 3, background: '#10243a' } })
+    .composite(tiles.map((input, i) => ({ input, left: (i % 4) * tileW, top: Math.floor(i / 4) * tileH })))
+    .png().toBuffer();
+  await sharp(grid).blur(4).webp({ quality: 58, effort: 6 }).toFile(collageOutput);
+}
+
 const logos = [
   ['Logo-Horizontal.jpg', 'logo.webp', 700],
   ['Logo-Principal.jpg', 'logo-principal.webp', 900],

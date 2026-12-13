@@ -15,6 +15,21 @@ Fontes consultadas em 10 de dezembro de 2026. Todas as fotografias abaixo estão
 | `public/images/instalacoes.webp` | Fixação de dobradiça em estrutura de madeira com parafusadeira. Ksenia Chernaya. | https://www.pexels.com/photo/crop-person-screwing-door-hinge-5691502/ |
 | `public/images/manutencao.webp` | Aplicação de massa e acabamento de parede, com luva e desempenadeira. Ksenia Chernaya. | https://www.pexels.com/photo/5691622/ |
 
+### Montagem do fundo da página inicial
+
+`public/images/hero-colagem.webp` é uma grade 4 × 3 desfocada, exibida com baixa opacidade sob o azul do hero. Ela combina as seis fotografias acima com outras seis da mesma série de Ksenia Chernaya, todas sob a licença Pexels:
+
+| Pexels | Conteúdo |
+| --- | --- |
+| [5691617](https://www.pexels.com/photo/5691617/) | Pincel em balde de tinta |
+| [5691635](https://www.pexels.com/photo/5691635/) | Rolo de pintura |
+| [5691605](https://www.pexels.com/photo/5691605/) | Corte de madeira com serrote |
+| [5691593](https://www.pexels.com/photo/5691593/) | Fixação de peça na parede |
+| [5691629](https://www.pexels.com/photo/5691629/) | Alicate de bomba d'água |
+| [5691548](https://www.pexels.com/photo/5691548/) | Ajuste de janela |
+
+O script `npm run assets` recria a montagem quando o arquivo não existe. Para usar fotos reais da empresa, substitua as fotografias da lista e apague `hero-colagem.webp` antes de rodar o script.
+
 Os arquivos foram baixados do CDN `images.pexels.com`, reduzidos e convertidos para WebP. Não foram recoloridos nem retocados. Metadados pessoais e EXIF são removidos na conversão. O script `npm run assets` recupera as fotografias ausentes; os arquivos finais estão incluídos no projeto e não exigem downloads durante uma publicação normal.
 
 ## Logotipos fornecidos pelo proprietário

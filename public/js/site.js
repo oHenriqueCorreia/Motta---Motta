@@ -95,3 +95,25 @@ $('#quote-form')?.addEventListener('submit',event=>{
  form.querySelector('.form-status').textContent='Abrindo o WhatsApp com sua mensagem. Revise e envie para concluir a solicitação.';
  window.location.assign(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(message)}`);
 });
+/* Hero: rotate service photos inside the house frame. Stops on the pause button, hidden tabs and reduced motion. */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const slides=$$('#hero-slides img'),slideLabel=$('#hero-slide-label'),pauseButton=$('#hero-pause');
+if(slides.length>1&&pauseButton){
+ let index=0,timer=null,paused=reduceMotion.matches;
+ const show=next=>{if(!slides[(next+slides.length)%slides.length].complete)return;slides[index].classList.remove('is-active');index=(next+slides.length)%slides.length;slides[index].classList.add('is-active');if(slideLabel)slideLabel.textContent=slides[index].dataset.label||''};
+ const start=()=>{clearInterval(timer);timer=null;if(!paused&&!document.hidden)timer=setInterval(()=>show(index+1),4500)};
+ const render=()=>{pauseButton.setAttribute('aria-pressed',String(paused));pauseButton.classList.toggle('is-paused',paused)};
+ const loadSlides=()=>slides.forEach(img=>{if(img.dataset.src&&!img.src)img.src=img.dataset.src});
+ if(document.readyState==='complete')loadSlides();else addEventListener('load',loadSlides,{once:true});
+ pauseButton.hidden=false;render();
+ pauseButton.addEventListener('click',()=>{paused=!paused;render();start()});
+ document.addEventListener('visibilitychange',start);
+ start();
+}
+/* Reveal cards and steps once as they enter the viewport. Content stays visible without JS or with reduced motion. */
+if('IntersectionObserver' in window&&!reduceMotion.matches){
+ const items=$$('.reveal,.reveal-group>*');
+ document.documentElement.classList.add('motion');
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ items.forEach((item,i)=>{item.style.setProperty('--delay',`${(i%4)*80}ms`);observer.observe(item)});
+}
