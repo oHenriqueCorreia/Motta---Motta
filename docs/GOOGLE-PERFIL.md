@@ -14,7 +14,7 @@ Perfil atual: https://www.google.com/maps?cid=5372443510985570482
 | Telefone | (48) 99664-2931 |
 | Site | `https://mota-e-motta.vercel.app/?utm_source=google&utm_medium=organic&utm_campaign=perfil` |
 | Tipo de negócio | Prestador de serviços na região do cliente, **sem endereço visível** |
-| Áreas de serviço | Araranguá, SC · Sombrio, SC |
+| Áreas de serviço | Araranguá, SC · Balneário Arroio do Silva, SC |
 | Horário | **Pendente**: informe os dias e horários reais |
 
 Cuidados:
@@ -27,7 +27,7 @@ Cuidados:
 ## 2. Descrição (até 750 caracteres)
 
 ```
-A Mota e Motta Soluções Residenciais cuida das instalações, dos reparos e da manutenção da sua casa ou apartamento em Araranguá, Sombrio e região. Em um só atendimento, resolvemos serviços elétricos (chuveiros, tomadas, interruptores, luminárias e ventiladores), hidráulicos (torneiras, sifões, descargas e pequenos vazamentos), instalações (suporte de TV, cortinas, prateleiras, quadros e montagem de móveis) e pequenos reparos em portas, fechaduras, silicone e acabamentos. Envie sua lista de reparos e fotos do local pelo WhatsApp e receba um orçamento de acordo com a necessidade do seu imóvel. Comunicação direta, atendimento combinado com antecedência e cuidado com cada detalhe da sua casa.
+A Mota e Motta Soluções Residenciais cuida das instalações, dos reparos e da manutenção da sua casa ou apartamento em Araranguá, Arroio do Silva e região. Em um só atendimento, resolvemos serviços elétricos (chuveiros, tomadas, interruptores, luminárias e ventiladores), hidráulicos (torneiras, sifões, descargas e pequenos vazamentos), instalações (suporte de TV, cortinas, prateleiras, quadros e montagem de móveis) e pequenos reparos em portas, fechaduras, silicone e acabamentos. Envie sua lista de reparos e fotos do local pelo WhatsApp e receba um orçamento de acordo com a necessidade do seu imóvel. Comunicação direta, atendimento combinado com antecedência e cuidado com cada detalhe da sua casa.
 ```
 
 A descrição não pode ter links, preços nem promoções.
@@ -86,7 +86,7 @@ Essas mesmas fotos podem substituir as ilustrativas do site (Painel → Bibliote
 
 Publique em **Adicionar atualização**, uma por semana, sempre com uma foto real e o botão **Ligar** ou **Saiba mais** apontando para o site.
 
-1. **Apresentação**: "A Mota e Motta Soluções Residenciais atende Araranguá e Sombrio com instalações, reparos elétricos e hidráulicos e manutenção residencial. Tem uma lista de pequenos reparos parada? Mande pelo WhatsApp com fotos e receba seu orçamento."
+1. **Apresentação**: "A Mota e Motta Soluções Residenciais atende Araranguá e Arroio do Silva com instalações, reparos elétricos e hidráulicos e manutenção residencial. Tem uma lista de pequenos reparos parada? Mande pelo WhatsApp com fotos e receba seu orçamento."
 2. **Suporte de TV**: "Vai instalar a TV na parede? Antes de comprar o suporte, informe as polegadas e o modelo da TV. Ajudamos a escolher a posição certa para o seu ambiente."
 3. **Vazamentos**: "Gotejamento na torneira ou umidade embaixo da pia? Quanto antes for avaliado, menor o estrago. Envie uma foto pelo WhatsApp."
 4. **Verão no litoral**: "Ventilador de teto, chuveiro e tomadas prontos para o verão. Agende a instalação antes da temporada."

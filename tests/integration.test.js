@@ -30,8 +30,8 @@ test('todas as rotas públicas têm HTML indexável, H1 e metadados exclusivos',
  }
 });
 test('rascunhos retornam 404 e não aparecem no sitemap',async()=>{
- assert.equal((await request('/marido-de-aluguel-arroio-do-silva')).status,404);
- const sitemap=await(await request('/sitemap.xml')).text();assert.ok(!sitemap.includes('arroio-do-silva'));assert.ok(sitemap.includes('marido-de-aluguel-sombrio'));
+ assert.equal((await request('/marido-de-aluguel-sombrio')).status,404);
+ const sitemap=await(await request('/sitemap.xml')).text();assert.ok(!sitemap.includes('marido-de-aluguel-sombrio'));assert.ok(sitemap.includes('marido-de-aluguel-arroio-do-silva'));
  assert.match(await(await request('/robots.txt')).text(),/Disallow: \/admin/);
  assert.equal((await request('/servicos/')).status,301);
 });

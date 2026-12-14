@@ -22,7 +22,7 @@ Os testes de painel usam banco temporário e contas exclusivamente de teste. O t
 
 ## Informações comerciais ainda não fornecidas
 
-Domínio próprio, horários, perfis de redes sociais, fotos reais, avaliações autorizadas e identificadores de marketing. Os campos correspondentes estão disponíveis no painel. Municípios além de Araranguá e Sombrio estão em rascunho e não entram no sitemap.
+Domínio próprio, horários, perfis de redes sociais, fotos reais, avaliações autorizadas e identificadores de marketing. Os campos correspondentes estão disponíveis no painel. Municípios além de Araranguá e Balneário Arroio do Silva estão em rascunho e não entram no sitemap.
 
 ## Limites
 

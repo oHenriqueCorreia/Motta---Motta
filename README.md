@@ -46,7 +46,7 @@ O schema inicial é criado de forma idempotente no primeiro acesso ao banco. Os 
 
 ## Conteúdo e informações pendentes
 
-- Araranguá e Sombrio estão publicadas conforme o briefing. Os outros 13 municípios da AMESC estão em rascunho, aguardando confirmação e revisão de conteúdo local.
+- Araranguá e Balneário Arroio do Silva estão publicadas conforme o briefing. Os outros 13 municípios da AMESC estão em rascunho, aguardando confirmação e revisão de conteúdo local.
 - Fotos provisórias são explicitamente ilustrativas; não há portfólio fictício ou avaliações inventadas. Troque-as no painel por fotografias autorizadas.
 - Horários, redes sociais, link de solicitação de avaliação e identificadores de marketing começam vazios.
 - Não há endereço físico, certificações, preços ou números de clientes inventados.

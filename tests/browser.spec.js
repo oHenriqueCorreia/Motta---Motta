@@ -32,7 +32,7 @@ test('formulário gera WhatsApp sem enviar dados para o servidor ou trackers',as
  const request=page.waitForRequest('https://wa.me/**');await page.getByRole('button',{name:'Continuar pelo WhatsApp'}).click();const url=new URL((await request).url());expect(url.searchParams.get('text')).toContain('João & Ana');expect(url.pathname).toBe('/5548996642931');expect(external).toEqual([]);
 });
 test('contato e serviços cabem em todas as larguras solicitadas',async({page})=>{
- for(const width of [320,375,390,768,1024,1440,1920]){await page.setViewportSize({width,height:900});for(const path of ['/contato','/servicos-eletricos','/blog','/marido-de-aluguel-sombrio']){await page.goto(path);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${path} em ${width}px`).toBe(true);}}
+ for(const width of [320,375,390,768,1024,1440,1920]){await page.setViewportSize({width,height:900});for(const path of ['/contato','/servicos-eletricos','/blog','/marido-de-aluguel-arroio-do-silva']){await page.goto(path);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${path} em ${width}px`).toBe(true);}}
 });
 test('painel autentica, salva, gerencia imagens e altera senha',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
