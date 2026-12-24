@@ -9,26 +9,30 @@ Fontes consultadas em 10 de dezembro de 2026. Todas as fotografias abaixo estão
 | Arquivo local | Descrição e autoria | Página original |
 | --- | --- | --- |
 | `public/images/hero.webp` | Profissional de costas ajustando dobradiça de uma janela com parafusadeira. Ksenia Chernaya. | https://www.pexels.com/photo/anonymous-man-installing-window-in-room-5691503/ |
-| `public/images/about.webp` | Profissional utilizando parafusadeira em uma janela residencial. Ksenia Chernaya. | https://www.pexels.com/photo/handyman-installing-window-frame-with-drill-in-house-5691544/ |
 | `public/images/eletrica.webp` | Mãos de profissional trabalhando em caixas de tomadas na parede. Ksenia Chernaya. | https://www.pexels.com/photo/an-electrician-using-pliers-to-repair-the-ac-power-plugs-and-sockets-5691588/ |
 | `public/images/hidraulica.webp` | Mãos de profissional conectando tubulações metálicas. Anıl Karakaya. | https://www.pexels.com/photo/plumber-installs-pipe-fittings-6419128/ |
 | `public/images/instalacoes.webp` | Fixação de dobradiça em estrutura de madeira com parafusadeira. Ksenia Chernaya. | https://www.pexels.com/photo/crop-person-screwing-door-hinge-5691502/ |
 | `public/images/manutencao.webp` | Aplicação de massa e acabamento de parede, com luva e desempenadeira. Ksenia Chernaya. | https://www.pexels.com/photo/5691622/ |
 
-### Montagem do fundo da página inicial
+### Recortes da versão enxuta (24/12/2026)
 
-`public/images/hero-colagem.webp` é uma grade 4 × 3 desfocada, exibida com baixa opacidade sob o azul do hero. Ela combina as seis fotografias acima com outras seis da mesma série de Ksenia Chernaya, todas sob a licença Pexels:
+Todos sob a licença Pexels, gerados por `npm run assets` (`node scripts/prepare-assets.js --refazer` recria).
 
-| Pexels | Conteúdo |
+| Arquivo | Pexels |
 | --- | --- |
-| [5691617](https://www.pexels.com/photo/5691617/) | Pincel em balde de tinta |
-| [5691635](https://www.pexels.com/photo/5691635/) | Rolo de pintura |
-| [5691605](https://www.pexels.com/photo/5691605/) | Corte de madeira com serrote |
-| [5691593](https://www.pexels.com/photo/5691593/) | Fixação de peça na parede |
-| [5691629](https://www.pexels.com/photo/5691629/) | Alicate de bomba d'água |
-| [5691548](https://www.pexels.com/photo/5691548/) | Ajuste de janela |
+| `topo-1920`, `topo-1280`, `topo-celular` | [5691544](https://www.pexels.com/photo/5691544/) |
+| `sobre` | [5691503](https://www.pexels.com/photo/5691503/) |
+| `contato` | [5691629](https://www.pexels.com/photo/5691629/) |
+| `servico-chuveiro` | [4194864](https://www.pexels.com/photo/4194864/) |
+| `servico-torneira` | [34295401](https://www.pexels.com/photo/34295401/) |
+| `servico-tv` | [6020432](https://www.pexels.com/photo/6020432/) |
+| `servico-ventilador` | [7601116](https://www.pexels.com/photo/7601116/) |
+| `servico-moveis` | [7491106](https://www.pexels.com/photo/7491106/) |
+| `servico-tomadas` | [5691588](https://www.pexels.com/photo/5691588/) |
+| `servico-fechadura` | [965878](https://www.pexels.com/photo/965878/) |
+| `servico-pintura` | [5691635](https://www.pexels.com/photo/5691635/) |
 
-O script `npm run assets` recria a montagem quando o arquivo não existe. Para usar fotos reais da empresa, substitua as fotografias da lista e apague `hero-colagem.webp` antes de rodar o script.
+O aviso "Fotos ilustrativas" fica no rodapé de todas as páginas. `logo-claro` e `logo-escuro` são o logo horizontal original com fundo transparente.
 
 Os arquivos foram baixados do CDN `images.pexels.com`, reduzidos e convertidos para WebP. Não foram recoloridos nem retocados. Metadados pessoais e EXIF são removidos na conversão. O script `npm run assets` recupera as fotografias ausentes; os arquivos finais estão incluídos no projeto e não exigem downloads durante uma publicação normal.
 
@@ -40,4 +44,4 @@ O PDF `Mota-e-Motta-Apresentacao.pdf` descreve o conceito “Dois Motas sob o me
 
 ## Fonte
 
-Manrope, pesos 400, 600, 700 e 800, arquivos WOFF2 locais em `public/fonts/`. Origem: pacote `@fontsource/manrope`, autores do [Manrope Project](https://github.com/googlefonts/manrope). Licença SIL Open Font License 1.1, incluída integralmente em `public/fonts/LICENSE-Manrope.txt`. O subconjunto latino contém os caracteres portugueses necessários. Não há requisição de fonte ao Google Fonts em tempo de navegação.
+Manrope variável, um único arquivo WOFF2 em `public/fonts/manrope.woff2`. Origem: pacote `@fontsource/manrope`, autores do [Manrope Project](https://github.com/googlefonts/manrope). Licença SIL Open Font License 1.1, incluída integralmente em `public/fonts/LICENSE-Manrope.txt`. O subconjunto latino contém os caracteres portugueses necessários. Não há requisição de fonte ao Google Fonts em tempo de navegação.

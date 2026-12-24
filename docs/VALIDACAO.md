@@ -44,3 +44,9 @@ Lighthouse móvel executado em 10/12/2026, configuração padrão de laboratóri
 LCP: 1,4 s. FCP: 1,1 s. CLS: 0. TBT: 0 ms. Não foram apontadas oportunidades de carregamento nessa execução. Isso não é uma medição de usuários reais (CrUX), certificação jurídica ou garantia de pontuação futura.
 
 Para repetir: `node scripts/performance.js https://mota-e-motta.vercel.app`. O relatório JSON completo fica em `test-results/lighthouse-mobile.json`, fora do Git. `node scripts/verify-deployment.js` verifica HTTP, canonical, indexação e proteção do painel na produção.
+
+## Versão enxuta — 24 de dezembro de 2026 (local, antes de publicar)
+
+- 29 páginas renderizadas, 9 testes de integração e 6 de navegador aprovados; Axe sem violações na inicial e em mais oito páginas.
+- Lighthouse móvel local: desempenho 100, acessibilidade 100, boas práticas 100; LCP 1,7 s. SEO não se aplica ao ambiente local, que fica `noindex`.
+- No celular (390 px): altura da inicial de 10.422 para 5.212 px; página toda de 475 para 349 KB.

@@ -12,7 +12,6 @@ await Promise.all([fs.mkdir(images, { recursive: true }), fs.mkdir(fonts, { recu
 // Attribution, source pages and licensing are recorded in docs/ASSETS.md.
 const photographs = [
   ['hero', '5691503', 1800],
-  ['about', '5691544', 1200],
   ['eletrica', '5691588', 1000],
   ['hidraulica', '6419128', 1000],
   ['instalacoes', '5691502', 1000],
@@ -30,27 +29,39 @@ for (const [name, id, width] of photographs) {
   await sharp(buffer).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 80, effort: 5 }).toFile(output);
 }
 
-// Background montage for the home hero: a blurred 4 × 3 grid of service photographs.
-// The blur is baked in so the browser downloads one small file and applies no filter.
-const collagePexels = ['5691617', '5691635', '5691605', '5691593', '5691629', '5691548'];
-const collageOutput = path.join(images, 'hero-colagem.webp');
-try { await fs.access(collageOutput); } catch {
-  const tileW = 480, tileH = 360;
-  const local = ['hero', 'eletrica', 'hidraulica', 'instalacoes', 'manutencao', 'about'].map((name) => fs.readFile(path.join(images, `${name}.webp`)));
-  const remote = collagePexels.map(async (id) => {
-    const response = await fetch(`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=800`, { signal: AbortSignal.timeout(30000) });
-    if (!response.ok) throw new Error(`Failed to download collage photo ${id}: HTTP ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
-  });
-  const sources = await Promise.all([...local, ...remote]);
-  // Interleave local and new photographs so similar shots never sit side by side.
-  const order = [0, 6, 1, 7, 8, 2, 9, 3, 4, 10, 5, 11];
-  const tiles = await Promise.all(order.map((index) => sharp(sources[index]).rotate().resize(tileW, tileH, { fit: 'cover' }).toBuffer()));
-  const grid = await sharp({ create: { width: tileW * 4, height: tileH * 3, channels: 3, background: '#10243a' } })
-    .composite(tiles.map((input, i) => ({ input, left: (i % 4) * tileW, top: Math.floor(i / 4) * tileH })))
-    .png().toBuffer();
-  await sharp(grid).blur(4).webp({ quality: 58, effort: 6 }).toFile(collageOutput);
-}
+// Run with --refazer to rebuild these files. Cropped photographs: [file, Pexels id, download width, output width, output height, sharp position or left offset, quality]
+const crops = [
+  ['topo-1920', '5691544', 2400, 1920, 1080, 'left', 62],
+  ['topo-1280', '5691544', 2400, 1280, 720, 'left', 66],
+  ['topo-celular', '5691544', 1920, 780, 1210, 640, 62],
+  ['sobre', '5691503', 1600, 1200, 800, 'centre', 72],
+  ['contato', '5691629', 1000, 900, 1100, 'centre', 60],
+  ['servico-chuveiro', '4194864', 1200, 960, 720, 'north', 72],
+  ['servico-torneira', '34295401', 1200, 960, 720, 'centre', 72],
+  ['servico-tv', '6020432', 1200, 960, 720, 'centre', 72],
+  ['servico-ventilador', '7601116', 1200, 960, 720, 'centre', 72],
+  ['servico-moveis', '7491106', 1200, 960, 720, 'centre', 72],
+  ['servico-tomadas', '5691588', 1200, 960, 720, 'centre', 72],
+  ['servico-fechadura', '965878', 1200, 960, 720, 'centre', 72],
+  ['servico-pintura', '5691635', 1200, 960, 720, 'centre', 72],
+];
+await Promise.all(crops.map(async ([name, id, download, width, height, position, quality]) => {
+  const output = path.join(images, `${name}.webp`);
+  try { if (process.argv.includes('--refazer')) throw new Error('refazer'); await fs.access(output); return; } catch { /* download missing asset */ }
+  const response = await fetch(`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${download}`, { signal: AbortSignal.timeout(30000) });
+  if (!response.ok) throw new Error(`Failed to download ${name}: HTTP ${response.status}`);
+  let image = sharp(Buffer.from(await response.arrayBuffer()));
+  if (position === 'left') {
+    // Keep the left 80% so the worker sits on the right, clear of the headline.
+    const { width: w, height: h } = await image.metadata();
+    image = image.extract({ left: 0, top: Math.round(h * 0.07), width: Math.round(w * 0.8), height: Math.round(w * 0.8 * height / width) });
+  }
+  if (typeof position === 'number') {
+    const meta = await image.metadata();
+    image = image.extract({ left: position, top: 0, width: Math.round(meta.height * width / height), height: meta.height });
+  }
+  await image.resize(width, height, { fit: 'cover', position: typeof position === 'number' ? 'centre' : position }).webp({ quality, effort: 6 }).toFile(output);
+}));
 
 const logos = [
   ['Logo-Horizontal.jpg', 'logo.webp', 700],
@@ -68,6 +79,24 @@ for (const [source, target, width] of logos) {
   const background = { r: corner[0], g: corner[1], b: corner[2] };
   await sharp(input).trim({ threshold: 18 }).extend({ top: 60, bottom: 60, left: 80, right: 80, background }).resize({ width, withoutEnlargement: true }).webp({ quality: 95 }).toFile(output);
 }
+// Transparent logos for the header and footer: the white background of the horizontal logo becomes alpha.
+// "escuro" keeps the original colours; "claro" uses the light version of the brand (white letters, light blue roof).
+try {
+  const { data, info } = await sharp(path.join(root, 'LOGO', 'Logo-Horizontal.jpg')).trim({ threshold: 18 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const dark = Buffer.alloc(info.width * info.height * 4), light = Buffer.alloc(dark.length);
+  for (let i = 0, o = 0; i < data.length; i += 3, o += 4) {
+    const alpha = Math.min(1, Math.max(0, (255 - data[i] - 6) / 215));
+    if (!alpha) continue;
+    const ink = [0, 1, 2].map((k) => Math.min(255, Math.max(0, 255 - (255 - data[i + k]) / alpha)));
+    const roof = Math.min(1, Math.max(0, (ink[2] - 130) / 40));
+    dark.set([...ink, alpha * 255], o);
+    light.set([255 - 99 * roof, 255 - 60 * roof, 255 - 13 * roof, alpha * 255], o);
+  }
+  const raw = { raw: { width: info.width, height: info.height, channels: 4 } };
+  await Promise.all([['logo-escuro', dark], ['logo-claro', light]].map(([name, pixels]) => sharp(pixels, raw).resize({ width: 400 }).webp({ quality: 90, effort: 6 }).toFile(path.join(images, `${name}.webp`))));
+} catch (error) {
+  if (!/missing|ENOENT/i.test(error.message)) throw error;
+}
 const iconSource = path.join(root, 'LOGO', 'Icone.jpg');
 try {
   await fs.access(iconSource);
@@ -76,9 +105,6 @@ try {
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
   await fs.access(path.join(images, 'favicon.png'));
-}
-for (const weight of [400, 600, 700, 800]) {
-  await fs.copyFile(path.join(root, 'node_modules', '@fontsource', 'manrope', 'files', `manrope-latin-${weight}-normal.woff2`), path.join(fonts, `manrope-${weight}.woff2`));
 }
 await fs.copyFile(path.join(root, 'node_modules', '@fontsource', 'manrope', 'LICENSE'), path.join(fonts, 'LICENSE-Manrope.txt'));
 

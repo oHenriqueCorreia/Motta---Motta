@@ -14,9 +14,10 @@ for(const route of allRoutes){
  const html=env.render(route.type==='inicio'?'home.njk':'page.njk',{...context(seed,route),nonce:'build-check'});
  if((html.match(/<h1[\s>]/g)||[]).length!==1)throw new Error(`H1 inválido: ${route.path}`);
  for(const [,href]of html.matchAll(/(?:href|src)="(\/(?!\/)[^"]*)"/g)){
-  if(href.includes('.'))await access(`public${href}`);
-  else if(!paths.has(href))throw new Error(`Link interno inexistente em ${route.path}: ${href}`);
+  if(href.includes('.'))await access(`public${href.split('?')[0]}`);
+  else if(!paths.has(href.split('#')[0]))throw new Error(`Link interno inexistente em ${route.path}: ${href}`);
  }
+ for(const [,set]of html.matchAll(/srcset="([^"]+)"/g))for(const item of set.split(','))await access(`public${item.trim().split(' ')[0]}`);
  const graph=JSON.parse(html.match(/<script[^>]+application\/ld\+json[^>]*>(.*?)<\/script>/s)[1]);if(!graph['@graph'].length)throw new Error('Schema ausente.');
 }
 console.log(`Verificação concluída: ${allRoutes.length} páginas renderizadas, H1, links, assets, sintaxe e JSON-LD válidos.`);

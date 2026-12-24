@@ -13,6 +13,17 @@ Abra `http://127.0.0.1:3000`. Os assets otimizados já estão versionados; `npm 
 
 O conteúdo inicial está em `src/content/seed.js`. No ambiente local, a primeira execução inicializa `data/site.sqlite`. Alterações feitas no painel ficam no banco, não no arquivo seed. Não apague o banco para atualizar o site. O banco, imagens enviadas, credenciais, PDFs internos e arquivos PSD não entram no Git.
 
+## Página inicial (enxuta, foco em Google Ads)
+
+Estrutura baseada na landing da Markan Imóveis. Ordem: topo em foto, quatro serviços sob o telhado do logo, trilho de serviços, faixa de contato, sobre com cidades, quatro perguntas, formulário e rodapé.
+
+- Cabeçalho só com logo e botão. **Os links internos ficam no rodapé** e em "Veja também" nas páginas internas; nenhuma URL foi removida.
+- Azul é para navegar; laranja é só para pedir orçamento.
+- Cartões do trilho: lista `highlights` em `src/presentation.js`. Cada botão abre o WhatsApp já com o nome do serviço. Páginas de serviço e cidade também mandam a mensagem pronta.
+- Título e texto do topo continuam no painel. Se o banco ainda tiver o texto da primeira versão, o site mostra a versão curta (`previousDefaults` em `src/presentation.js`); qualquer texto novo salvo no painel vale mais.
+- "Trabalhos realizados" só aparece no rodapé quando houver trabalho real cadastrado no painel.
+- CSS e JS levam uma versão na URL, que muda a cada publicação.
+
 ## Painel administrativo
 
 ```sh
@@ -60,9 +71,10 @@ O formulário usa `encodeURIComponent` para levar os dados ao WhatsApp. Há fall
 
 ## Consentimento e eventos
 
-IDs opcionais são cadastrados em Informações comerciais. Antes do consentimento não há scripts de análise, publicidade, fontes externas ou iframe de mapa. A escolha fica no navegador por 180 dias e pode ser alterada no rodapé.
+IDs opcionais são cadastrados em Informações comerciais. Antes do consentimento não há scripts de análise, publicidade ou fontes externas. A escolha fica no navegador por 180 dias e pode ser alterada no rodapé.
 
 - `whatsapp_click`, `phone_click`, `form_submit`, `generate_lead`, `service_view`, `contact_view`.
+- **Conversão do Google Ads:** todo clique em botão de WhatsApp e todo envio do formulário gera `generate_lead` e a conversão cadastrada em `adsId` + `adsLabel`. No Google Ads, configure a ação para contar uma conversão por clique no anúncio. Clique no telefone é registrado como evento, sem conversão.
 - `generate_lead` indica encaminhamento ao WhatsApp, não contratação ou mensagem comprovadamente enviada.
 - Os eventos não incluem nome, telefone, cidade ou descrição preenchidos no formulário.
 - Com GTM, gerencie as tags no contêiner e configure as verificações de consentimento por categoria. O site fornece Consent Mode e eventos no dataLayer. Não configure tags que ignorem as escolhas do visitante.

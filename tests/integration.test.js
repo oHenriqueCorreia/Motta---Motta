@@ -36,7 +36,7 @@ test('rascunhos retornam 404 e não aparecem no sitemap',async()=>{
  assert.equal((await request('/servicos/')).status,301);
 });
 test('formulário sem JavaScript codifica corretamente a mensagem e não grava lead',async()=>{
- const response=await request('/solicitar-orcamento',{method:'POST',body:new URLSearchParams({name:'João & Ana',phone:'(48) 99999-9999',city:'Araranguá',service:'Instalações residenciais',description:'Prateleira & suporte de TV + ajuste'})});
+ const response=await request('/solicitar-orcamento',{method:'POST',body:new URLSearchParams({name:'João & Ana',city:'Araranguá',service:'Instalações residenciais',description:'Prateleira & suporte de TV + ajuste'})});
  assert.equal(response.status,303);const url=new URL(response.headers.get('location'));assert.equal(url.hostname,'wa.me');assert.equal(url.pathname,'/5548996642931');assert.ok(url.searchParams.get('text').includes('Nome: João & Ana'));assert.ok(url.searchParams.get('text').includes('Prateleira & suporte de TV + ajuste'));
  assert.equal((await request('/solicitar-orcamento',{method:'POST',body:new URLSearchParams({name:'Teste'})})).status,400);
 });

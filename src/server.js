@@ -12,7 +12,7 @@ import {randomUUID,randomBytes} from 'node:crypto';
 import {readContent,writeContent,query,storageAvailable} from './store.js';
 import {session,requireAuth,requireAdmin,csrf,login,audit,createUser,changePassword} from './auth.js';
 import {schemas} from './schema.js';
-import {context,routes,origin,waUrl,icon} from './presentation.js';
+import {context,routes,origin,waUrl,icon,assetVersion} from './presentation.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const app=express();
@@ -22,14 +22,14 @@ const templates=nunjucks.configure(path.join(root,'views'),{autoescape:true,expr
 templates.addGlobal('icon',name=>new nunjucks.runtime.SafeString(icon(name)));
 templates.addFilter('dateBR',v=>new Date(`${v}T12:00:00Z`).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Sao_Paulo'}));
 app.use((req,res,next)=>{res.locals.nonce=randomBytes(16).toString('base64');next();});
-app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",(req,res)=>`'nonce-${res.locals.nonce}'`,'https://www.googletagmanager.com','https://connect.facebook.net'],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],fontSrc:["'self'"],connectSrc:["'self'",'https://*.google-analytics.com','https://*.analytics.google.com','https://*.googletagmanager.com','https://www.google.com','https://www.googleadservices.com','https://www.facebook.com'],frameSrc:['https://www.google.com','https://www.googletagmanager.com'],formAction:["'self'",'https://wa.me'],objectSrc:["'none'"],upgradeInsecureRequests:process.env.NODE_ENV==='production'?[]:null}},referrerPolicy:{policy:'strict-origin-when-cross-origin'},strictTransportSecurity:process.env.NODE_ENV==='production'?undefined:false}));
+app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",(req,res)=>`'nonce-${res.locals.nonce}'`,'https://www.googletagmanager.com','https://www.googleadservices.com','https://googleads.g.doubleclick.net','https://connect.facebook.net'],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],fontSrc:["'self'"],connectSrc:["'self'",'https://*.google-analytics.com','https://*.analytics.google.com','https://*.googletagmanager.com','https://www.google.com','https://google.com','https://www.googleadservices.com','https://googleads.g.doubleclick.net','https://pagead2.googlesyndication.com','https://www.facebook.com'],frameSrc:['https://www.googletagmanager.com','https://td.doubleclick.net'],formAction:["'self'",'https://wa.me'],objectSrc:["'none'"],upgradeInsecureRequests:process.env.NODE_ENV==='production'?[]:null}},referrerPolicy:{policy:'strict-origin-when-cross-origin'},strictTransportSecurity:process.env.NODE_ENV==='production'?undefined:false}));
 app.use(compression());
 app.use(express.static(path.join(root,'public'),{maxAge:'7d',index:false,dotfiles:'deny'}));
 app.use(express.json({limit:'2mb'}));app.use(express.urlencoded({extended:false,limit:'20kb'}));
 app.get('/health',(_req,res)=>res.json({ok:true}));
 
 app.use('/admin',(req,res,next)=>{res.set('Cache-Control','no-store');res.set('X-Robots-Tag','noindex, nofollow');next();},session);
-app.get('/admin', (req,res)=>res.render('admin.njk',{user:req.auth,available:storageAvailable()}));
+app.get('/admin', (req,res)=>res.render('admin.njk',{user:req.auth,available:storageAvailable(),assetVersion}));
 app.post('/admin/api/login',login);
 app.post('/admin/api/password',requireAuth,csrf,changePassword);
 app.post('/admin/api/logout',requireAuth,csrf,async(req,res)=>{await query('DELETE FROM sessions WHERE id=$1',[req.auth.id]);res.clearCookie('mm_session',{path:'/admin',httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production'});res.json({ok:true});});
@@ -60,11 +60,10 @@ app.post('/admin/api/upload',requireAuth,csrf,upload.single('image'),async(req,r
 });
 
 app.post('/solicitar-orcamento',rateLimit({windowMs:60000,limit:30,standardHeaders:'draft-8',legacyHeaders:false}),async(req,res)=>{
-  const fields=['name','phone','city','service','description'];
+  const fields=['name','city','service','description'];
   if(fields.some(f=>typeof req.body[f]!=='string'||!req.body[f].trim()||req.body[f].length>(f==='description'?2000:200)))return res.status(400).send('Preencha todos os campos. Volte à página de contato para corrigir.');
-  if(!/^[+()\d\s-]{8,30}$/.test(req.body.phone))return res.status(400).send('Informe um telefone válido.');
   const {data}=await readContent();
-  const message=`Olá! Vim pelo site da Mota e Motta e gostaria de solicitar um orçamento.\n\nNome: ${req.body.name.trim()}\nTelefone: ${req.body.phone.trim()}\nCidade: ${req.body.city.trim()}\nServiço: ${req.body.service.trim()}\nDescrição: ${req.body.description.trim()}`;
+  const message=`Olá! Vim pelo site da Mota e Motta e gostaria de um orçamento.\n\nNome: ${req.body.name.trim()}\nCidade: ${req.body.city.trim()}\nServiço: ${req.body.service.trim()}\nO que precisa: ${req.body.description.trim()}`;
   res.set('Cache-Control','no-store').redirect(303,waUrl(data.settings,message));
 });
 app.get('/robots.txt',async(_req,res)=>{const {data}=await readContent();const base=origin(data.settings);res.type('text/plain').send(base&&process.env.VERCEL_ENV!=='preview'?`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /solicitar-orcamento\nSitemap: ${base}/sitemap.xml\n`:'User-agent: *\nDisallow: /\n');});

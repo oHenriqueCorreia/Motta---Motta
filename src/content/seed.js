@@ -14,8 +14,8 @@ export const seed = {
     siteUrl: '', googleMaps: 'https://www.google.com/maps?cid=5372443510985570482', reviewUrl: '',
     instagram: '', facebook: '', hours: '', openingHours: [],
     logo: '/images/logo.webp', heroImage: '/images/hero.webp',
-    heroTitle: 'Marido de aluguel em Araranguá: soluções para sua casa em um só lugar',
-    heroIntro: 'Reparos elétricos, hidráulicos, instalações e manutenção residencial. Conte com a Mota e Motta para resolver os pequenos problemas do dia a dia.',
+    heroTitle: 'Marido de aluguel em Araranguá e região',
+    heroIntro: 'Elétrica, hidráulica, instalações e pequenos reparos. Mande uma foto pelo WhatsApp e peça seu orçamento.',
     aboutText: 'A Mota e Motta Soluções Residenciais nasceu para facilitar o dia a dia de quem precisa de instalações, reparos e manutenção em casa. Reunimos diferentes soluções residenciais em um único atendimento, oferecendo praticidade para moradores de Araranguá e região.',
     gaId: '', gtmId: '', adsId: '', adsLabel: '', metaPixelId: '', searchConsole: ''
   },
