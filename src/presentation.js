@@ -35,8 +35,12 @@ const highlights=[
  ['Instalação de suporte de TV','A TV na parede, na altura certa.','tv','instalacao-de-suporte-de-tv'],
  ['Instalação de ventilador','Ventilador de teto ou de parede.','ventilador','instalacao-de-ventilador'],
  ['Tomadas e interruptores','Troca de peças soltas ou danificadas.','tomadas','servicos-eletricos'],
+ ['Instalação de luminária','Plafons, pendentes e spots.','luminaria','servicos-eletricos'],
  ['Montagem de móveis','Móveis novos ou depois da mudança.','moveis','instalacoes-residenciais'],
+ ['Troca de sifão','Pia de cozinha ou banheiro.','sifao','servicos-hidraulicos'],
+ ['Troca de disjuntor','Avaliação e troca no quadro de luz.','disjuntor','servicos-eletricos'],
  ['Troca de fechadura','Fechaduras e ajustes em portas.','fechadura','manutencao-residencial'],
+ ['Instalação de campainha','Modelos simples ou com vídeo.','campainha','servicos-eletricos'],
  ['Pequenas pinturas','Retoques e acabamentos.','pintura','manutencao-residencial']
 ];
 export function icon(name){if(name==='whatsapp')return whatsappIcon;return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="${paths[name]||paths.house}"/></svg>`;}
@@ -58,10 +62,10 @@ export function context(data,route) {
  // The home shows only the four questions that matter most before asking for a quote.
  const mainFaqs=[5,6,9,10].map(i=>faqs.find(f=>f.id===`faq-${i}`)).filter(Boolean),homeFaqs=mainFaqs.length===4?mainFaqs:faqs.slice(0,4);
  // Specific services use their own photo unless another one was chosen in the panel.
- const ownPhoto=highlights.find(([, , ,page])=>page===entry.slug&&!entry.isCategory),photo=ownPhoto&&entry.image===`/images/${entry.category}.webp`?`/images/servico-${ownPhoto[2]}.webp`:entry.image;
+ const ownPhoto=highlights.find(([, , ,page])=>page===entry.slug&&!entry.isCategory),photo=ownPhoto&&entry.image===`/images/${entry.category}.webp`?`/images/servicos/${ownPhoto[2]}.webp?v=${assetVersion}`:entry.image;
  const shownFaqs=home?homeFaqs:faqs;
  const quote=subject=>waUrl(settings,`Olá! Vim pelo site da Mota e Motta e gostaria de um orçamento: ${subject}.`);
- const cards=highlights.filter(([, , ,page])=>services.some(s=>s.slug===page)).map(([name,text,image,page])=>({key:image,name,text,image:`/images/servico-${image}.webp`,page:`/${page}`,wa:quote(name)}));
+ const cards=highlights.filter(([, , ,page])=>services.some(s=>s.slug===page)).map(([name,text,image,page])=>({key:image,name,text,image:`/images/servicos/${image}.webp?v=${assetVersion}`,imageSmall:`/images/servicos/${image}-600.webp?v=${assetVersion}`,page:`/${page}`,wa:quote(name)}));
  const pageWa=route.type==='service'?quote(entry.title):route.type==='city'?waUrl(settings,`Olá! Vim pelo site da Mota e Motta e gostaria de um orçamento em ${entry.name}.`):waUrl(settings);
  const organization={'@type':['HomeAndConstructionBusiness','Organization'],...(base?{'@id':`${base}/#business`,url:base,logo:new URL(settings.logo,base).href}:{}),name:settings.name,telephone:`+${settings.whatsapp}`,areaServed:cities.map(c=>({'@type':'City',name:c.name})),sameAs:[settings.googleMaps,settings.instagram,settings.facebook].filter(Boolean),...(settings.openingHours.length?{openingHours:settings.openingHours}:{})};
  const graph=[organization,{'@type':'WebSite',name:settings.name,inLanguage:'pt-BR',...(base?{url:base,'@id':`${base}/#website`}:{})}];

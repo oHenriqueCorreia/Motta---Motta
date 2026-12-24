@@ -19,13 +19,14 @@ Estrutura baseada na landing da Markan Imóveis. Ordem: topo em vídeo, quatro s
 
 - Cabeçalho só com logo e botão. **Os links internos ficam no rodapé** e em "Veja também" nas páginas internas; nenhuma URL foi removida.
 - Azul é para navegar; laranja é só para pedir orçamento.
-- Cartões do trilho: lista `highlights` em `src/presentation.js`. Cada botão abre o WhatsApp já com o nome do serviço. Páginas de serviço e cidade também mandam a mensagem pronta.
+- Cartões do trilho: lista `highlights` em `src/presentation.js`. As fotos vêm da pasta "Banco de Imagens - 29 Servicos"; quando chegar foto nova, rode `node scripts/imagens-servicos.js`. Cada botão abre o WhatsApp já com o nome do serviço. Páginas de serviço e cidade também mandam a mensagem pronta.
 - Título e texto do topo continuam no painel. Se o banco ainda tiver o texto da primeira versão, o site mostra a versão curta (`previousDefaults` em `src/presentation.js`); qualquer texto novo salvo no painel vale mais.
 - "Trabalhos realizados" só aparece no rodapé quando houver trabalho real cadastrado no painel.
 - CSS e JS levam uma versão na URL, que muda a cada publicação.
 
 - **Vídeo do topo:** `public/video/`, uma versão para computador e outra vertical para celular, montadas por `scripts/video-topo.js`. A foto de abertura aparece primeiro e o vídeo só baixa depois. Só é usado enquanto a imagem do topo no painel for a padrão; ao trocar a imagem, ela aparece no lugar do vídeo.
 - **Carrossel:** gira sem parar, em loop. Pausa pelo botão, com o dedo na tela ou navegando pelo teclado. Para quem pede menos movimento no aparelho, vídeo e carrossel ficam parados.
+- **Cache:** a página pronta fica guardada na Vercel por 1 minuto e é renovada em segundo plano. Depois de salvar no painel, espere um minuto e atualize a página duas vezes para ver a mudança.
 - **Google Ads:** passo a passo em [docs/GOOGLE-ADS.md](docs/GOOGLE-ADS.md).
 
 ## Painel administrativo

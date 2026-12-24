@@ -39,7 +39,7 @@ Cada botão tem um `id` fixo, e o evento leva a mesma identificação em `placem
 | --- | --- | --- |
 | Cabeçalho (todas as páginas) | `wa-cabecalho` | `cabecalho` |
 | Topo da página | `wa-topo` | `topo` |
-| Cartões do carrossel | `wa-servico-chuveiro`, `-torneira`, `-tv`, `-ventilador`, `-tomadas`, `-moveis`, `-fechadura`, `-pintura` | `servico-chuveiro` etc. |
+| Cartões do carrossel | `wa-servico-chuveiro`, `-torneira`, `-tv`, `-ventilador`, `-tomadas`, `-luminaria`, `-moveis`, `-sifao`, `-disjuntor`, `-fechadura`, `-campainha`, `-pintura` | `servico-chuveiro` etc. |
 | Faixa laranja | `wa-faixa` | `faixa` |
 | Perguntas | `wa-perguntas` | `perguntas` |
 | Ao lado do formulário | `wa-contato` | `contato` |

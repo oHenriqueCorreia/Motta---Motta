@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {randomUUID,randomBytes} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import {readContent,writeContent,query,storageAvailable} from './store.js';
 import {session,requireAuth,requireAdmin,csrf,login,audit,createUser,changePassword} from './auth.js';
 import {schemas} from './schema.js';
@@ -21,10 +21,9 @@ if(process.env.TRUST_PROXY==='1'||process.env.VERCEL)app.set('trust proxy',1);
 const templates=nunjucks.configure(path.join(root,'views'),{autoescape:true,express:app,noCache:process.env.NODE_ENV!=='production'});
 templates.addGlobal('icon',name=>new nunjucks.runtime.SafeString(icon(name)));
 templates.addFilter('dateBR',v=>new Date(`${v}T12:00:00Z`).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Sao_Paulo'}));
-app.use((req,res,next)=>{res.locals.nonce=randomBytes(16).toString('base64');next();});
-app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",(req,res)=>`'nonce-${res.locals.nonce}'`,'https://www.googletagmanager.com','https://www.googleadservices.com','https://googleads.g.doubleclick.net','https://connect.facebook.net'],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],fontSrc:["'self'"],connectSrc:["'self'",'https://*.google-analytics.com','https://*.analytics.google.com','https://*.googletagmanager.com','https://www.google.com','https://google.com','https://www.googleadservices.com','https://googleads.g.doubleclick.net','https://pagead2.googlesyndication.com','https://www.facebook.com'],frameSrc:['https://www.googletagmanager.com','https://td.doubleclick.net'],formAction:["'self'",'https://wa.me'],objectSrc:["'none'"],upgradeInsecureRequests:process.env.NODE_ENV==='production'?[]:null}},referrerPolicy:{policy:'strict-origin-when-cross-origin'},strictTransportSecurity:process.env.NODE_ENV==='production'?undefined:false}));
+app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",'https://www.googletagmanager.com','https://www.googleadservices.com','https://googleads.g.doubleclick.net','https://connect.facebook.net'],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],fontSrc:["'self'"],connectSrc:["'self'",'https://*.google-analytics.com','https://*.analytics.google.com','https://*.googletagmanager.com','https://www.google.com','https://google.com','https://www.googleadservices.com','https://googleads.g.doubleclick.net','https://pagead2.googlesyndication.com','https://www.facebook.com'],frameSrc:['https://www.googletagmanager.com','https://td.doubleclick.net'],formAction:["'self'",'https://wa.me'],objectSrc:["'none'"],upgradeInsecureRequests:process.env.NODE_ENV==='production'?[]:null}},referrerPolicy:{policy:'strict-origin-when-cross-origin'},strictTransportSecurity:process.env.NODE_ENV==='production'?undefined:false}));
 app.use(compression());
-app.use(express.static(path.join(root,'public'),{maxAge:'7d',index:false,dotfiles:'deny'}));
+app.use(express.static(path.join(root,'public'),{maxAge:'7d',index:false,dotfiles:'deny',setHeaders:res=>{if(res.req.query.v)res.set('Cache-Control','public, max-age=31536000, immutable')}}));
 app.use(express.json({limit:'2mb'}));app.use(express.urlencoded({extended:false,limit:'20kb'}));
 app.get('/health',(_req,res)=>res.json({ok:true}));
 
@@ -78,6 +77,8 @@ app.use(async(req,res)=>{
   const model=context(data,route);
   if(!model.indexable)res.set('X-Robots-Tag','noindex, nofollow');
   res.set('Cache-Control','public, max-age=0, must-revalidate');
+  // A página pronta fica guardada na Vercel: o visitante não espera o servidor nem o banco. Edições do painel aparecem em cerca de um minuto.
+  if(route.type!=='404')res.set('Vercel-CDN-Cache-Control','s-maxage=60, stale-while-revalidate=86400');
   res.render(model.home?'home.njk':'page.njk',model);
 });
 app.use((error,req,res,_next)=>{

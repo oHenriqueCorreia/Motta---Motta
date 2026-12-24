@@ -33,14 +33,6 @@ for (const [name, id, width] of photographs) {
 const crops = [
   ['sobre-luminaria', '7641361', 1800, 1400, 933, 'centre', 70],
   ['contato', '5691629', 1000, 900, 1100, 'centre', 60],
-  ['servico-chuveiro', '4194864', 1200, 960, 720, 'north', 72],
-  ['servico-torneira', '34295401', 1200, 960, 720, 'centre', 72],
-  ['servico-tv', '6020432', 1200, 960, 720, 'centre', 72],
-  ['servico-ventilador', '7601116', 1200, 960, 720, 'centre', 72],
-  ['servico-moveis', '7491106', 1200, 960, 720, 'centre', 72],
-  ['servico-tomadas', '5691588', 1200, 960, 720, 'centre', 72],
-  ['servico-fechadura', '965878', 1200, 960, 720, 'centre', 72],
-  ['servico-pintura', '5691635', 1200, 960, 720, 'centre', 72],
 ];
 await Promise.all(crops.map(async ([name, id, download, width, height, position, quality]) => {
   const output = path.join(images, `${name}.webp`);
@@ -85,14 +77,31 @@ try {
 } catch (error) {
   if (!/missing|ENOENT/i.test(error.message)) throw error;
 }
-const iconSource = path.join(root, 'LOGO', 'Icone.jpg');
-try {
-  await fs.access(iconSource);
-  // The supplied JPG is a three-variant presentation sheet: extract its navy icon.
-  await sharp(iconSource).extract({ left: 100, top: 180, width: 560, height: 560 }).resize(192, 192).png().toFile(path.join(images, 'favicon.png'));
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
-  await fs.access(path.join(images, 'favicon.png'));
+// The supplied JPG is a three-variant presentation sheet: extract its navy icon.
+// Browser tabs get a tighter crop with transparent corners, so the mark stays readable at 16 px.
+const iconSource = [path.join(root, 'LOGO', 'Icone.jpg'), path.join(root, '..', 'LOGO', 'Icone.jpg')];
+for (const source of iconSource) {
+  try { await fs.access(source); } catch { continue; }
+  const pub = path.join(root, 'public');
+  const tight = await sharp(source).extract({ left: 160, top: 236, width: 440, height: 440 }).png().toBuffer();
+  const icon = async (size) => {
+    const mask = Buffer.from(`<svg width="440" height="440"><rect width="440" height="440" rx="84"/></svg>`);
+    const rounded = await sharp(tight).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
+    return sharp(rounded).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
+  };
+  await fs.writeFile(path.join(images, 'favicon.png'), await icon(192));
+  await sharp(tight).resize(180, 180).png({ compressionLevel: 9, palette: true }).toFile(path.join(pub, 'apple-touch-icon.png'));
+  const sizes = [16, 32, 48], files = await Promise.all(sizes.map(icon));
+  const head = Buffer.alloc(6 + 16 * sizes.length);
+  head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4);
+  let offset = head.length;
+  sizes.forEach((size, i) => {
+    const at = 6 + 16 * i;
+    head[at] = size; head[at + 1] = size; head.writeUInt16LE(1, at + 4); head.writeUInt16LE(32, at + 6);
+    head.writeUInt32LE(files[i].length, at + 8); head.writeUInt32LE(offset, at + 12); offset += files[i].length;
+  });
+  await fs.writeFile(path.join(pub, 'favicon.ico'), Buffer.concat([head, ...files]));
+  break;
 }
 await fs.copyFile(path.join(root, 'node_modules', '@fontsource', 'manrope', 'LICENSE'), path.join(fonts, 'LICENSE-Manrope.txt'));
 

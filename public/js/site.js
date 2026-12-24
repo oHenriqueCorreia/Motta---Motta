@@ -87,34 +87,48 @@ if(video&&!calm.matches&&!navigator.connection?.saveData){
  if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});
 }
 
-/* Carrossel sem fim: os cartões são repetidos antes e depois, e a posição volta uma volta inteira sem ninguém perceber. Dá para arrastar, usar as setas ou pausar. */
+/* Carrossel sem fim. Sozinho, ele anda por uma animação de transform, feita pela placa de vídeo, sem JavaScript a cada quadro.
+   Quando a pessoa arrasta, usa as setas ou o teclado, a mesma posição passa para a rolagem normal e depois volta. */
 const rail=$('#trilho');
-if(rail){
- const cards=[...rail.children],pause=$('#trilho-pausa'),SPEED=38;
+function startRail(){
+ const track=$('#trilho-lista'),cards=[...track.children],pause=$('#trilho-pausa'),SPEED=38;
  const copy=card=>{const clone=card.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('a').forEach(a=>{a.tabIndex=-1;a.removeAttribute('id')});return clone};
- rail.prepend(...cards.map(copy));rail.append(...cards.map(copy));rail.classList.add('em-loop');
- $('.setas').hidden=false;
- let turn=0,base=0,position=0,last=0,holdUntil=0,held=false,stopped=calm.matches,visible=false;
- const wrap=value=>turn?base+((value-base)%turn+turn)%turn:value;
- const measure=()=>{const progress=turn?(wrap(rail.scrollLeft)-base)/turn:0;turn=cards[0].offsetLeft-rail.firstElementChild.offsetLeft;base=turn-$('.servicos-cabeca').getBoundingClientRect().left;position=base+progress*turn;rail.scrollLeft=position};
- const hold=time=>{held=true;holdUntil=Math.max(holdUntil,performance.now()+time)};
- const focused=()=>Boolean(rail.querySelector(':focus-visible'))||rail.matches(':focus-visible');
- function frame(now){
-  const elapsed=Math.min(now-last,60);last=now;
-  if(visible&&now>holdUntil){
-   if(held){held=false;position=wrap(rail.scrollLeft);rail.scrollLeft=position}
-   if(!stopped&&!focused()){position=wrap(position+SPEED*elapsed/1000);rail.scrollLeft=position}
-  }
-  if(visible)requestAnimationFrame(frame);
- }
- rail.addEventListener('touchstart',()=>hold(60000),{passive:true});
- for(const name of ['touchend','touchcancel'])rail.addEventListener(name,()=>{holdUntil=0;hold(700)},{passive:true});
+ const before=document.createDocumentFragment(),after=document.createDocumentFragment();
+ for(const card of cards){before.append(copy(card));after.append(copy(card))}
+ track.prepend(before);track.append(after);rail.classList.add('em-loop');
+ let turn=0,base=0,motion=null,timer=0,touching=false,stopped=calm.matches,visible=false;
+ const offset=()=>motion?(motion.effect.getComputedTiming().progress||0)*turn:0;
+ const wrap=value=>base+((value-base)%turn+turn)%turn;
+ const release=()=>{if(!motion)return;const at=rail.scrollLeft+offset();motion.cancel();motion=null;rail.scrollLeft=wrap(at)};
+ const run=()=>{
+  if(motion||stopped||touching||!turn||rail.querySelector(':focus-visible')||rail.matches(':focus-visible'))return;
+  const at=(rail.scrollLeft%turn+turn)%turn,duration=turn/SPEED*1000;
+  motion=track.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${-turn}px,0,0)`}],{duration,iterations:Infinity});
+  motion.currentTime=at/turn*duration;rail.scrollLeft=0;if(!visible)motion.pause();
+ };
+ const settle=time=>{clearTimeout(timer);timer=setTimeout(()=>{if(touching)return;if(!motion)rail.scrollLeft=wrap(rail.scrollLeft);run()},time)};
+ const hold=time=>{release();settle(time)};
+ const measure=()=>{
+  const at=turn?(rail.scrollLeft+offset())/turn:0,moving=Boolean(motion);motion?.cancel();motion=null;
+  turn=cards[0].offsetLeft-track.firstElementChild.offsetLeft;base=turn-$('.servicos-cabeca').getBoundingClientRect().left;
+  rail.scrollLeft=at?wrap(at*turn):base;if(moving)run();
+ };
+ rail.addEventListener('touchstart',()=>{touching=true;hold(0)},{passive:true});
+ for(const name of ['touchend','touchcancel'])rail.addEventListener(name,()=>{touching=false;settle(700)},{passive:true});
  rail.addEventListener('wheel',event=>{if(Math.abs(event.deltaX)>Math.abs(event.deltaY))hold(700)},{passive:true});
- rail.addEventListener('focusin',()=>hold(500));rail.addEventListener('keydown',()=>hold(700));
- rail.addEventListener('scroll',()=>{if(held)hold(200)},{passive:true});
- $$('[data-seta]').forEach(button=>button.addEventListener('click',()=>{const here=wrap(rail.scrollLeft);rail.scrollLeft=here;hold(900);rail.scrollBy({left:Number(button.dataset.seta)*(turn/cards.length)*(rail.clientWidth>900?2:1),behavior:calm.matches?'auto':'smooth'})}));
+ rail.addEventListener('focusin',()=>hold(500));rail.addEventListener('focusout',()=>settle(500));rail.addEventListener('keydown',()=>hold(700));
+ rail.addEventListener('scroll',()=>{if(!motion)settle(300)},{passive:true});
+ $$('[data-seta]').forEach(button=>button.addEventListener('click',()=>{release();rail.scrollLeft=wrap(rail.scrollLeft);settle(900);rail.scrollBy({left:Number(button.dataset.seta)*(turn/cards.length)*(rail.clientWidth>900?2:1),behavior:calm.matches?'auto':'smooth'})}));
  pauseLabel(pause,stopped,'carrossel');
- pause.addEventListener('click',()=>{stopped=!stopped;held=true;pauseLabel(pause,stopped,'carrossel')});
- new ResizeObserver(measure).observe(rail);measure();
- new IntersectionObserver(([entry])=>{const was=visible;visible=entry.isIntersecting;if(visible&&!was){last=performance.now();requestAnimationFrame(frame)}}).observe(rail);
+ pause.addEventListener('click',()=>{stopped=!stopped;pauseLabel(pause,stopped,'carrossel');if(stopped)release();else run()});
+ new ResizeObserver(measure).observe(rail);measure();run();
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible)motion?.pause();else if(motion)motion.play();else settle(0)}).observe(rail);
+ /* As fotos carregam juntas quando o carrossel está chegando na tela, para nenhum cartão entrar vazio. */
+ new IntersectionObserver(([entry],observer)=>{if(!entry.isIntersecting)return;observer.disconnect();rail.querySelectorAll('img').forEach(img=>{img.loading='eager'})},{rootMargin:'600px'}).observe(rail);
+}
+if(rail){
+ $('.setas').hidden=false;
+ /* Montado depois do carregamento, para não disputar com a primeira imagem da página. */
+ const idle=()=>window.requestIdleCallback?requestIdleCallback(startRail,{timeout:1000}):setTimeout(startRail,200);
+ if(document.readyState==='complete')idle();else addEventListener('load',idle,{once:true});
 }

@@ -43,12 +43,17 @@ test('clique no WhatsApp dispara uma conversão do Google Ads depois do consenti
 for(const width of [390,1440,2560])test(`carrossel sem fim em ${width}px: gira, dá a volta, pausa e aceita as setas`,async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('mm-consent',JSON.stringify({version:1,analytics:false,marketing:false,at:Date.now()})));
  {
-  await page.setViewportSize({width,height:900});await page.goto('/');const rail=page.locator('#trilho'),left=()=>rail.evaluate(e=>e.scrollLeft);
-  await rail.scrollIntoViewIfNeeded();await expect(rail.locator('li')).toHaveCount(24);
-  const first=await left();await expect.poll(left).toBeGreaterThan(first+10);
+  await page.setViewportSize({width,height:900});await page.goto('/');const rail=page.locator('#trilho'),left=()=>rail.evaluate(e=>e.scrollLeft-new DOMMatrix(getComputedStyle(e.firstElementChild).transform).m41);
+  await rail.scrollIntoViewIfNeeded();await expect(rail.locator('li')).toHaveCount(36);
+  expect(await rail.evaluate(e=>e.firstElementChild.getAnimations().length)).toBe(1);
+  const turn=await rail.evaluate(e=>{const list=e.firstElementChild.children;return list[12].offsetLeft-list[0].offsetLeft}),first=await left();
+  await expect.poll(async()=>(await left()-first+turn)%turn).toBeGreaterThan(10);
+  // Encostar o dedo troca a animação pela rolagem normal sem nenhum cartão sair do lugar.
+  const jump=await rail.evaluate(e=>{const step=e.firstElementChild.children[1].offsetLeft-e.firstElementChild.children[0].offsetLeft,phase=()=>((e.firstElementChild.children[0].getBoundingClientRect().left%step)+step)%step,a=phase();e.dispatchEvent(new Event('touchstart'));const b=phase(),gap=Math.abs(a-b);e.dispatchEvent(new Event('touchend'));return Math.min(gap,step-gap)});
+  expect(jump).toBeLessThan(1.5);await expect.poll(()=>rail.evaluate(e=>e.firstElementChild.getAnimations().length)).toBe(1);
   // Perto do fim da volta, a posição recomeça e nunca aparece espaço vazio na direita.
-  const range=await rail.evaluate(async e=>{const turn=e.children[8].offsetLeft-e.children[0].offsetLeft;e.dispatchEvent(new KeyboardEvent('keydown'));e.scrollLeft=turn*2-20;await new Promise(r=>setTimeout(r,1600));return {turn,left:e.scrollLeft,max:e.scrollWidth-e.clientWidth}});
-  expect(range.left).toBeLessThan(range.turn*1.2);expect(range.turn*2).toBeLessThanOrEqual(range.max+range.turn);
+  const range=await rail.evaluate(async e=>{const list=e.firstElementChild.children,turn=list[12].offsetLeft-list[0].offsetLeft;e.dispatchEvent(new KeyboardEvent('keydown'));e.scrollLeft=turn*2-20;await new Promise(r=>setTimeout(r,1600));return {turn,left:e.scrollLeft-new DOMMatrix(getComputedStyle(e.firstElementChild).transform).m41,view:e.clientWidth}});
+  expect(range.left).toBeLessThan(range.turn*1.2);expect(range.view).toBeLessThanOrEqual(range.turn*2);
   await page.getByRole('button',{name:'Pausar carrossel'}).click();await page.waitForTimeout(150);const still=await left();await page.waitForTimeout(400);expect(await left()).toBe(still);
   await page.getByRole('button',{name:'Próximos serviços'}).click();await expect.poll(left).toBeGreaterThan(still+200);
  }
@@ -69,4 +74,8 @@ test('painel autentica, salva, gerencia imagens e altera senha',async({page})=>{
  await page.getByRole('button',{name:'Biblioteca de imagens',exact:true}).click();await page.getByLabel('Fotografia para enviar').setInputFiles('public/images/hero.webp');await page.getByRole('button',{name:'Enviar imagem',exact:true}).click();await expect(page.getByLabel('URL da imagem enviada')).toHaveValue(/\/uploads\/.*\.webp/);
  await page.getByRole('button',{name:'Minha senha',exact:true}).click();await page.getByLabel('Senha atual',{exact:true}).fill('Test-only-browser-1234');await page.getByLabel('Nova senha',{exact:true}).fill('Test-only-changed-5678');await page.getByRole('button',{name:'Alterar minha senha'}).click();await expect(page.locator('#admin-status')).toContainText('Senha alterada');
  await page.getByRole('button',{name:'Sair',exact:true}).click();await expect(page.getByRole('button',{name:'Entrar no painel'})).toBeVisible();expect(errors).toEqual([]);
+});
+test('ícone do site existe para navegador, celular e painel',async({page,request})=>{
+ await page.goto('/');for(const link of await page.locator('link[rel~="icon"],link[rel="apple-touch-icon"]').all()){const response=await request.get(await link.getAttribute('href'));expect(response.status()).toBe(200);expect(response.headers()['content-type']).toContain('image/')}
+ expect((await request.get('/favicon.ico')).status()).toBe(200);
 });

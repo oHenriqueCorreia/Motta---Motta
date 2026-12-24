@@ -22,14 +22,6 @@ Todos sob a licença Pexels, gerados por `npm run assets` (`node scripts/prepare
 | --- | --- |
 | `sobre-luminaria` | [7641361](https://www.pexels.com/photo/7641361/) |
 | `contato` | [5691629](https://www.pexels.com/photo/5691629/) |
-| `servico-chuveiro` | [4194864](https://www.pexels.com/photo/4194864/) |
-| `servico-torneira` | [34295401](https://www.pexels.com/photo/34295401/) |
-| `servico-tv` | [6020432](https://www.pexels.com/photo/6020432/) |
-| `servico-ventilador` | [7601116](https://www.pexels.com/photo/7601116/) |
-| `servico-moveis` | [7491106](https://www.pexels.com/photo/7491106/) |
-| `servico-tomadas` | [5691588](https://www.pexels.com/photo/5691588/) |
-| `servico-fechadura` | [965878](https://www.pexels.com/photo/965878/) |
-| `servico-pintura` | [5691635](https://www.pexels.com/photo/5691635/) |
 
 ### Vídeo do topo
 
@@ -57,3 +49,7 @@ O PDF `Mota-e-Motta-Apresentacao.pdf` descreve o conceito “Dois Motas sob o me
 ## Fonte
 
 Manrope variável, um único arquivo WOFF2 em `public/fonts/manrope.woff2`. Origem: pacote `@fontsource/manrope`, autores do [Manrope Project](https://github.com/googlefonts/manrope). Licença SIL Open Font License 1.1, incluída integralmente em `public/fonts/LICENSE-Manrope.txt`. O subconjunto latino contém os caracteres portugueses necessários. Não há requisição de fonte ao Google Fonts em tempo de navegação.
+
+## Fotos dos serviços
+
+`public/images/servicos/` vem do banco de imagens da campanha, gerado por IA no ChatGPT a pedido do Henrique ("Banco de Imagens - 29 Servicos", fora do Git), e é preparado por `scripts/imagens-servicos.js`. São ilustrativas: não mostram a equipe nem trabalhos realizados.

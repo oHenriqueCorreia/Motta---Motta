@@ -137,7 +137,8 @@ h2 { font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem); font-weight: 700; lin
 .setas [data-seta="-1"] .icon { rotate: 90deg; }
 .setas [data-seta="1"] .icon { rotate: -90deg; }
 @media (max-width: 767px) { .servicos-cabeca { flex-wrap: wrap; } }
-.trilho { position: relative; --borda: max(var(--lado), calc((100% - var(--largura)) / 2)); display: flex; gap: 1.125rem; overflow-x: auto; padding: 4px var(--borda); scroll-snap-type: x mandatory; scroll-padding-inline: var(--borda); scrollbar-width: none; overscroll-behavior-x: contain; }
+.trilho { position: relative; --borda: max(var(--lado), calc((100% - var(--largura)) / 2)); overflow-x: auto; padding: 4px var(--borda); scroll-snap-type: x mandatory; scroll-padding-inline: var(--borda); scrollbar-width: none; overscroll-behavior-x: contain; }
+.trilho-lista { display: flex; gap: 1.125rem; width: max-content; }
 .trilho::-webkit-scrollbar { display: none; }
 .trilho.em-loop { padding-inline: 0; scroll-snap-type: none; }
 .trilho:focus-visible { outline-offset: -3px; }
