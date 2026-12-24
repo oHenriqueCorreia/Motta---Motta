@@ -24,7 +24,7 @@ const photographs = [
   ['08', 'disjuntor', 0.12],
   ['25', 'fechadura', 0.12],
   ['07', 'campainha', 0.1],
-  ['27', 'pintura', 0.12],
+  ['27', 'pintura', 0.19],
 ];
 const files = await fs.readdir(source);
 await Promise.all(photographs.map(async ([number, key, top]) => {
