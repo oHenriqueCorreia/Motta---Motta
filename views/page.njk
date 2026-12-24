@@ -1,6 +1,6 @@
 {% extends 'layout.njk' %}{% from 'macros.njk' import waButton, faqList, casa, linkList %}
 {% block content %}
-{% set photo = photo if route.type in ['service','article'] else ('/images/sobre.webp' if route.type in ['city','sobre-nos'] else '') %}
+{% set photo = photo if route.type in ['service','article'] else ('/images/sobre-luminaria.webp' if route.type in ['city','sobre-nos'] else '') %}
 <section class="abertura{% if photo %} com-foto{% endif %}"><div class="abertura-texto"><nav class="migalhas" aria-label="Você está aqui"><ol>{% for crumb in breadcrumbs %}<li>{% if loop.last %}<span aria-current="page">{{ crumb.name }}</span>{% else %}<a href="{{ crumb.url }}">{{ crumb.name }}</a>{% endif %}</li>{% endfor %}</ol></nav><h1>{{ title }}</h1><p>{{ entry.intro }}</p>{% if route.type in ['service','city'] %}<div class="acoes">{{ waButton(wa,'Pedir orçamento no WhatsApp','btn-acao','topo') }}<a class="btn btn-contorno" href="{{ phone }}" data-track="phone_click" data-place="topo">{{ icon('phone') }}Ligar</a></div>{% endif %}{% if route.type == 'article' %}<p class="data">{{ entry.date | dateBR }}</p>{% endif %}</div>{% if photo %}<img class="abertura-foto" src="{{ photo }}" alt="" width="1200" height="800" fetchpriority="high">{% endif %}</section>
 
 {% if route.type == 'service' %}

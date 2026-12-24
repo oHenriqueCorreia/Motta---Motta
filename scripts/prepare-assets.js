@@ -31,10 +31,7 @@ for (const [name, id, width] of photographs) {
 
 // Run with --refazer to rebuild these files. Cropped photographs: [file, Pexels id, download width, output width, output height, sharp position or left offset, quality]
 const crops = [
-  ['topo-1920', '5691544', 2400, 1920, 1080, 'left', 62],
-  ['topo-1280', '5691544', 2400, 1280, 720, 'left', 66],
-  ['topo-celular', '5691544', 1920, 780, 1210, 640, 62],
-  ['sobre', '5691503', 1600, 1200, 800, 'centre', 72],
+  ['sobre-luminaria', '7641361', 1800, 1400, 933, 'centre', 70],
   ['contato', '5691629', 1000, 900, 1100, 'centre', 60],
   ['servico-chuveiro', '4194864', 1200, 960, 720, 'north', 72],
   ['servico-torneira', '34295401', 1200, 960, 720, 'centre', 72],
@@ -50,17 +47,8 @@ await Promise.all(crops.map(async ([name, id, download, width, height, position,
   try { if (process.argv.includes('--refazer')) throw new Error('refazer'); await fs.access(output); return; } catch { /* download missing asset */ }
   const response = await fetch(`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${download}`, { signal: AbortSignal.timeout(30000) });
   if (!response.ok) throw new Error(`Failed to download ${name}: HTTP ${response.status}`);
-  let image = sharp(Buffer.from(await response.arrayBuffer()));
-  if (position === 'left') {
-    // Keep the left 80% so the worker sits on the right, clear of the headline.
-    const { width: w, height: h } = await image.metadata();
-    image = image.extract({ left: 0, top: Math.round(h * 0.07), width: Math.round(w * 0.8), height: Math.round(w * 0.8 * height / width) });
-  }
-  if (typeof position === 'number') {
-    const meta = await image.metadata();
-    image = image.extract({ left: position, top: 0, width: Math.round(meta.height * width / height), height: meta.height });
-  }
-  await image.resize(width, height, { fit: 'cover', position: typeof position === 'number' ? 'centre' : position }).webp({ quality, effort: 6 }).toFile(output);
+  const image = sharp(Buffer.from(await response.arrayBuffer()));
+  await image.resize(width, height, { fit: 'cover', position }).webp({ quality, effort: 6 }).toFile(output);
 }));
 
 const logos = [

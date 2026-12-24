@@ -20,8 +20,7 @@ Todos sob a licença Pexels, gerados por `npm run assets` (`node scripts/prepare
 
 | Arquivo | Pexels |
 | --- | --- |
-| `topo-1920`, `topo-1280`, `topo-celular` | [5691544](https://www.pexels.com/photo/5691544/) |
-| `sobre` | [5691503](https://www.pexels.com/photo/5691503/) |
+| `sobre-luminaria` | [7641361](https://www.pexels.com/photo/7641361/) |
 | `contato` | [5691629](https://www.pexels.com/photo/5691629/) |
 | `servico-chuveiro` | [4194864](https://www.pexels.com/photo/4194864/) |
 | `servico-torneira` | [34295401](https://www.pexels.com/photo/34295401/) |
@@ -32,7 +31,20 @@ Todos sob a licença Pexels, gerados por `npm run assets` (`node scripts/prepare
 | `servico-fechadura` | [965878](https://www.pexels.com/photo/965878/) |
 | `servico-pintura` | [5691635](https://www.pexels.com/photo/5691635/) |
 
-O aviso "Fotos ilustrativas" fica no rodapé de todas as páginas. `logo-claro` e `logo-escuro` são o logo horizontal original com fundo transparente.
+### Vídeo do topo
+
+`public/video/topo.mp4` e `topo-celular.mp4` são uma montagem feita por `scripts/video-topo.js`, sem som. `topo-1600`, `topo-1280`, `topo-celular` e `compartilhar.jpg` são o primeiro quadro.
+
+| Cena | Origem |
+| --- | --- |
+| Elétrica | [Pexels 18780266](https://www.pexels.com/video/18780266/) |
+| Torneira | [Pexels 7584858](https://www.pexels.com/video/7584858/) |
+| Caixa de ferramentas | [Pexels 7641514](https://www.pexels.com/video/7641514/) |
+| Pintura | [Mixkit 2296](https://mixkit.co/free-stock-video/painting-a-wall-in-a-new-house-2296/), licença gratuita Mixkit |
+| Montagem | [Pexels 7314250](https://www.pexels.com/video/7314250/) |
+| Encanamento | [Pexels 7584762](https://www.pexels.com/video/7584762/) |
+
+O aviso "Imagens ilustrativas" fica no rodapé de todas as páginas. `logo-claro` e `logo-escuro` são o logo horizontal original com fundo transparente.
 
 Os arquivos foram baixados do CDN `images.pexels.com`, reduzidos e convertidos para WebP. Não foram recoloridos nem retocados. Metadados pessoais e EXIF são removidos na conversão. O script `npm run assets` recupera as fotografias ausentes; os arquivos finais estão incluídos no projeto e não exigem downloads durante uma publicação normal.
 

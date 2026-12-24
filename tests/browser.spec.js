@@ -12,7 +12,7 @@ test('sete larguras, imagens, trilho, FAQ e acessibilidade',async({page})=>{
   if(width===390)await page.screenshot({path:'test-results/home-mobile.png',fullPage:true});
   if(width===1440)await page.screenshot({path:'test-results/home-desktop.png',fullPage:true});
  }
- await page.setViewportSize({width:1024,height:900});await page.getByRole('button',{name:'Próximos serviços'}).click();await expect.poll(()=>page.locator('#trilho').evaluate(e=>e.scrollLeft)).toBeGreaterThan(100);await expect(page.getByRole('button',{name:'Serviços anteriores'})).toBeEnabled();
+ await page.setViewportSize({width:1024,height:900});
  await page.locator('.faq-lista summary').first().click();await expect(page.locator('.faq-lista details').first()).toHaveAttribute('open','');
  const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.map(v=>({id:v.id,description:v.description,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
  expect(errors).toEqual([]);
@@ -37,8 +37,29 @@ test('clique no WhatsApp dispara uma conversão do Google Ads depois do consenti
  await page.context().route('https://wa.me/**',route=>route.fulfill({contentType:'text/html',body:'ok'}));
  await page.route('http://127.0.0.1:3001/',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('"adsId":"","adsLabel":""','"adsId":"AW-123","adsLabel":"teste"')})});
  await page.goto('/');await page.getByRole('button',{name:'Aceitar',exact:true}).click();
- const card=page.locator('.servico').first().getByRole('link',{name:'Pedir orçamento'});expect(decodeURIComponent(await card.getAttribute('href'))).toContain('Instalação de chuveiro');await card.click();
+ const card=page.locator('#wa-servico-chuveiro');expect(decodeURIComponent(await card.getAttribute('href'))).toContain('Instalação de chuveiro');await card.click();
  const conversions=await page.evaluate(()=>window.dataLayer.map(a=>[...a]).filter(a=>a[1]==='conversion').map(a=>a[2].send_to));expect(conversions).toEqual(['AW-123/teste']);
+});
+for(const width of [390,1440,2560])test(`carrossel sem fim em ${width}px: gira, dá a volta, pausa e aceita as setas`,async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('mm-consent',JSON.stringify({version:1,analytics:false,marketing:false,at:Date.now()})));
+ {
+  await page.setViewportSize({width,height:900});await page.goto('/');const rail=page.locator('#trilho'),left=()=>rail.evaluate(e=>e.scrollLeft);
+  await rail.scrollIntoViewIfNeeded();await expect(rail.locator('li')).toHaveCount(24);
+  const first=await left();await expect.poll(left).toBeGreaterThan(first+10);
+  // Perto do fim da volta, a posição recomeça e nunca aparece espaço vazio na direita.
+  const range=await rail.evaluate(async e=>{const turn=e.children[8].offsetLeft-e.children[0].offsetLeft;e.dispatchEvent(new KeyboardEvent('keydown'));e.scrollLeft=turn*2-20;await new Promise(r=>setTimeout(r,1600));return {turn,left:e.scrollLeft,max:e.scrollWidth-e.clientWidth}});
+  expect(range.left).toBeLessThan(range.turn*1.2);expect(range.turn*2).toBeLessThanOrEqual(range.max+range.turn);
+  await page.getByRole('button',{name:'Pausar carrossel'}).click();await page.waitForTimeout(150);const still=await left();await page.waitForTimeout(400);expect(await left()).toBe(still);
+  await page.getByRole('button',{name:'Próximos serviços'}).click();await expect.poll(left).toBeGreaterThan(still+200);
+ }
+});
+test('vídeo do topo toca no computador e no celular e pode ser pausado',async({page})=>{
+ for(const [width,file] of [[390,'topo-celular.mp4'],[1440,'topo.mp4']]){
+  await page.setViewportSize({width,height:850});await page.goto('/');const video=page.locator('#hero-video');
+  await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(.3);expect(await video.evaluate(v=>v.currentSrc)).toContain('/'+file);
+  await page.getByRole('button',{name:'Pausar vídeo'}).click();expect(await video.evaluate(v=>v.paused)).toBe(true);
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');await page.waitForTimeout(600);expect(await page.locator('#hero-video').getAttribute('src')).toBeNull();
 });
 test('painel autentica, salva, gerencia imagens e altera senha',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));

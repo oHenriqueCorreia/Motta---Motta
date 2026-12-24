@@ -1,2 +1,2 @@
 import {defineConfig} from '@playwright/test';
-export default defineConfig({testDir:'tests',testMatch:'browser.spec.js',workers:3,fullyParallel:true,timeout:30000,use:{actionTimeout:5000,baseURL:'http://127.0.0.1:3001',headless:true,viewport:{width:1440,height:1000}},webServer:{command:'node tests/fixture-server.js',url:'http://127.0.0.1:3001/health',reuseExistingServer:false,timeout:30000},reporter:'list'});
+export default defineConfig({testDir:'tests',testMatch:'browser.spec.js',workers:4,fullyParallel:true,timeout:30000,use:{actionTimeout:5000,baseURL:'http://127.0.0.1:3001',headless:true,viewport:{width:1440,height:1000}},webServer:{command:'node tests/fixture-server.js',url:'http://127.0.0.1:3001/health',reuseExistingServer:false,timeout:30000},reporter:'list'});

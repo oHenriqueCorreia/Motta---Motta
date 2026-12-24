@@ -55,11 +55,12 @@ $$('[data-consent]').forEach(button=>button.addEventListener('click',()=>saveCon
 $('#cookie-preferences')?.addEventListener('click',()=>{$('#cookie-banner').hidden=false;$('[data-consent]').focus()});
 initializeTracking();
 /* Todo clique no WhatsApp conta como contato (generate_lead) e dispara a conversão do Google Ads. */
-$$('[data-track]').forEach(link=>link.addEventListener('click',()=>{
+document.addEventListener('click',event=>{
+ const link=event.target.closest('[data-track]');if(!link)return;
  const placement=link.dataset.place||'conteudo';
  track(link.dataset.track,{placement});
  if(link.dataset.track==='whatsapp_click')track('generate_lead',{method:'whatsapp_click',placement});
-}));
+});
 $('#quote-form')?.addEventListener('submit',event=>{
  event.preventDefault();const form=event.currentTarget,values=new FormData(form),value=name=>values.get(name).trim();
  const message=`Olá! Vim pelo site da Mota e Motta e gostaria de um orçamento.\n\nNome: ${value('name')}\nCidade: ${value('city')}\nServiço: ${value('service')}\nO que precisa: ${value('description')}`;
@@ -71,11 +72,49 @@ $('#quote-form')?.addEventListener('submit',event=>{
 const header=$('#topo');
 if(document.body.classList.contains('inicio')){const paint=()=>header.classList.toggle('solido',scrollY>40);addEventListener('scroll',paint,{passive:true});paint()}
 
-const rail=$('#trilho'),arrows=$$('[data-seta]');
-if(rail&&arrows.length){
- arrows[0].parentElement.hidden=false;
- const update=()=>{arrows[0].disabled=rail.scrollLeft<8;arrows[1].disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-8};
- const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
- arrows.forEach(button=>button.addEventListener('click',()=>rail.scrollBy({left:Number(button.dataset.seta)*rail.clientWidth*.7,behavior})));
- rail.addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function pauseLabel(button,stopped,what){button.classList.toggle('parado',stopped);button.setAttribute('aria-label',`${stopped?'Reproduzir':'Pausar'} ${what}`)}
+
+/* Vídeo do topo: a foto aparece primeiro e o vídeo só baixa depois que a página carregou. Quem pede menos movimento ou economia de dados fica com a foto. */
+const video=$('#hero-video'),videoButton=$('#hero-pausa');
+if(video&&!calm.matches&&!navigator.connection?.saveData){
+ const phone=matchMedia('(max-width: 767px)');let stopped=false,visible=true;
+ const play=()=>{if(!stopped&&visible&&!document.hidden)video.play().catch(()=>{})};
+ const load=()=>{video.classList.remove('tocando');video.src=phone.matches?video.dataset.srcCelular:video.dataset.src;video.muted=true;play()};
+ video.addEventListener('playing',()=>{video.classList.add('tocando');videoButton.hidden=false});
+ videoButton.addEventListener('click',()=>{stopped=!stopped;pauseLabel(videoButton,stopped,'vídeo');if(stopped)video.pause();else play()});
+ const start=()=>setTimeout(()=>{load();phone.addEventListener('change',load);new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)play();else video.pause()}).observe(video);document.addEventListener('visibilitychange',play)},200);
+ if(document.readyState==='complete')start();else addEventListener('load',start,{once:true});
+}
+
+/* Carrossel sem fim: os cartões são repetidos antes e depois, e a posição volta uma volta inteira sem ninguém perceber. Dá para arrastar, usar as setas ou pausar. */
+const rail=$('#trilho');
+if(rail){
+ const cards=[...rail.children],pause=$('#trilho-pausa'),SPEED=38;
+ const copy=card=>{const clone=card.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('a').forEach(a=>{a.tabIndex=-1;a.removeAttribute('id')});return clone};
+ rail.prepend(...cards.map(copy));rail.append(...cards.map(copy));rail.classList.add('em-loop');
+ $('.setas').hidden=false;
+ let turn=0,base=0,position=0,last=0,holdUntil=0,held=false,stopped=calm.matches,visible=false;
+ const wrap=value=>turn?base+((value-base)%turn+turn)%turn:value;
+ const measure=()=>{const progress=turn?(wrap(rail.scrollLeft)-base)/turn:0;turn=cards[0].offsetLeft-rail.firstElementChild.offsetLeft;base=turn-$('.servicos-cabeca').getBoundingClientRect().left;position=base+progress*turn;rail.scrollLeft=position};
+ const hold=time=>{held=true;holdUntil=Math.max(holdUntil,performance.now()+time)};
+ const focused=()=>Boolean(rail.querySelector(':focus-visible'))||rail.matches(':focus-visible');
+ function frame(now){
+  const elapsed=Math.min(now-last,60);last=now;
+  if(visible&&now>holdUntil){
+   if(held){held=false;position=wrap(rail.scrollLeft);rail.scrollLeft=position}
+   if(!stopped&&!focused()){position=wrap(position+SPEED*elapsed/1000);rail.scrollLeft=position}
+  }
+  if(visible)requestAnimationFrame(frame);
+ }
+ rail.addEventListener('touchstart',()=>hold(60000),{passive:true});
+ for(const name of ['touchend','touchcancel'])rail.addEventListener(name,()=>{holdUntil=0;hold(700)},{passive:true});
+ rail.addEventListener('wheel',event=>{if(Math.abs(event.deltaX)>Math.abs(event.deltaY))hold(700)},{passive:true});
+ rail.addEventListener('focusin',()=>hold(500));rail.addEventListener('keydown',()=>hold(700));
+ rail.addEventListener('scroll',()=>{if(held)hold(200)},{passive:true});
+ $$('[data-seta]').forEach(button=>button.addEventListener('click',()=>{const here=wrap(rail.scrollLeft);rail.scrollLeft=here;hold(900);rail.scrollBy({left:Number(button.dataset.seta)*(turn/cards.length)*(rail.clientWidth>900?2:1),behavior:calm.matches?'auto':'smooth'})}));
+ pauseLabel(pause,stopped,'carrossel');
+ pause.addEventListener('click',()=>{stopped=!stopped;held=true;pauseLabel(pause,stopped,'carrossel')});
+ new ResizeObserver(measure).observe(rail);measure();
+ new IntersectionObserver(([entry])=>{const was=visible;visible=entry.isIntersecting;if(visible&&!was){last=performance.now();requestAnimationFrame(frame)}}).observe(rail);
 }

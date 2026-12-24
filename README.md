@@ -15,7 +15,7 @@ O conteúdo inicial está em `src/content/seed.js`. No ambiente local, a primeir
 
 ## Página inicial (enxuta, foco em Google Ads)
 
-Estrutura baseada na landing da Markan Imóveis. Ordem: topo em foto, quatro serviços sob o telhado do logo, trilho de serviços, faixa de contato, sobre com cidades, quatro perguntas, formulário e rodapé.
+Estrutura baseada na landing da Markan Imóveis. Ordem: topo em vídeo, quatro serviços sob o telhado do logo, trilho de serviços, faixa de contato, sobre com cidades, quatro perguntas, formulário e rodapé.
 
 - Cabeçalho só com logo e botão. **Os links internos ficam no rodapé** e em "Veja também" nas páginas internas; nenhuma URL foi removida.
 - Azul é para navegar; laranja é só para pedir orçamento.
@@ -23,6 +23,10 @@ Estrutura baseada na landing da Markan Imóveis. Ordem: topo em foto, quatro ser
 - Título e texto do topo continuam no painel. Se o banco ainda tiver o texto da primeira versão, o site mostra a versão curta (`previousDefaults` em `src/presentation.js`); qualquer texto novo salvo no painel vale mais.
 - "Trabalhos realizados" só aparece no rodapé quando houver trabalho real cadastrado no painel.
 - CSS e JS levam uma versão na URL, que muda a cada publicação.
+
+- **Vídeo do topo:** `public/video/`, uma versão para computador e outra vertical para celular, montadas por `scripts/video-topo.js`. A foto de abertura aparece primeiro e o vídeo só baixa depois. Só é usado enquanto a imagem do topo no painel for a padrão; ao trocar a imagem, ela aparece no lugar do vídeo.
+- **Carrossel:** gira sem parar, em loop. Pausa pelo botão, com o dedo na tela ou navegando pelo teclado. Para quem pede menos movimento no aparelho, vídeo e carrossel ficam parados.
+- **Google Ads:** passo a passo em [docs/GOOGLE-ADS.md](docs/GOOGLE-ADS.md).
 
 ## Painel administrativo
 
