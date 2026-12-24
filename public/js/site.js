@@ -92,39 +92,51 @@ if(video&&!calm.matches&&!navigator.connection?.saveData){
 const rail=$('#trilho');
 function startRail(){
  const track=$('#trilho-lista'),cards=[...track.children],pause=$('#trilho-pausa'),SPEED=38;
- const copy=card=>{const clone=card.cloneNode(true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('a').forEach(a=>{a.tabIndex=-1;a.removeAttribute('id')});return clone};
+ const inert=document.implementation.createHTMLDocument('');
+ const copy=card=>{const clone=inert.importNode(card,true);clone.setAttribute('aria-hidden','true');clone.querySelectorAll('a').forEach(a=>{a.tabIndex=-1;a.removeAttribute('id')});const img=clone.querySelector('img');img.dataset.src=img.getAttribute('src');img.dataset.srcset=img.getAttribute('srcset');img.removeAttribute('srcset');img.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';return clone};
+ /* Repete só os cartões das pontas: o bastante para encher a tela e aguentar uma puxada forte com o dedo. */
+ const extra=Math.max(10,Math.ceil(Math.max(innerWidth,screen.width)/cards[0].offsetWidth)+2),total=cards.length;
  const before=document.createDocumentFragment(),after=document.createDocumentFragment();
- for(const card of cards){before.append(copy(card));after.append(copy(card))}
+ for(let i=0;i<extra;i++){before.prepend(copy(cards[(total*extra-1-i)%total]));after.append(copy(cards[i%total]))}
+ const firstCopy=after.firstElementChild;
  track.prepend(before);track.append(after);rail.classList.add('em-loop');
  let turn=0,base=0,motion=null,timer=0,touching=false,stopped=calm.matches,visible=false;
- const offset=()=>motion?(motion.effect.getComputedTiming().progress||0)*turn:0;
+ const offset=()=>motion?base+(motion.effect.getComputedTiming().progress||0)*turn:0;
  const wrap=value=>base+((value-base)%turn+turn)%turn;
  const release=()=>{if(!motion)return;const at=rail.scrollLeft+offset();motion.cancel();motion=null;rail.scrollLeft=wrap(at)};
  const run=()=>{
   if(motion||stopped||touching||!turn||rail.querySelector(':focus-visible')||rail.matches(':focus-visible'))return;
-  const at=(rail.scrollLeft%turn+turn)%turn,duration=turn/SPEED*1000;
-  motion=track.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${-turn}px,0,0)`}],{duration,iterations:Infinity});
+  const at=wrap(rail.scrollLeft)-base,duration=turn/SPEED*1000;
+  motion=track.animate([{transform:`translate3d(${-base}px,0,0)`},{transform:`translate3d(${-base-turn}px,0,0)`}],{duration,iterations:Infinity});
   motion.currentTime=at/turn*duration;rail.scrollLeft=0;if(!visible)motion.pause();
  };
  const settle=time=>{clearTimeout(timer);timer=setTimeout(()=>{if(touching)return;if(!motion)rail.scrollLeft=wrap(rail.scrollLeft);run()},time)};
  const hold=time=>{release();settle(time)};
  const measure=()=>{
-  const at=turn?(rail.scrollLeft+offset())/turn:0,moving=Boolean(motion);motion?.cancel();motion=null;
-  turn=cards[0].offsetLeft-track.firstElementChild.offsetLeft;base=turn-$('.servicos-cabeca').getBoundingClientRect().left;
-  rail.scrollLeft=at?wrap(at*turn):base;if(moving)run();
+  const at=turn?(wrap(rail.scrollLeft+offset())-base)/turn:0,moving=Boolean(motion);motion?.cancel();motion=null;
+  turn=firstCopy.offsetLeft-cards[0].offsetLeft;base=cards[0].offsetLeft-$('.servicos-cabeca').getBoundingClientRect().left;
+  rail.scrollLeft=base+at*turn;if(moving)run();
  };
  rail.addEventListener('touchstart',()=>{touching=true;hold(0)},{passive:true});
  for(const name of ['touchend','touchcancel'])rail.addEventListener(name,()=>{touching=false;settle(700)},{passive:true});
  rail.addEventListener('wheel',event=>{if(Math.abs(event.deltaX)>Math.abs(event.deltaY))hold(700)},{passive:true});
  rail.addEventListener('focusin',()=>hold(500));rail.addEventListener('focusout',()=>settle(500));rail.addEventListener('keydown',()=>hold(700));
- rail.addEventListener('scroll',()=>{if(!motion)settle(300)},{passive:true});
+ rail.addEventListener('scroll',()=>{if(!motion){settle(300);loadAhead()}},{passive:true});
  $$('[data-seta]').forEach(button=>button.addEventListener('click',()=>{release();rail.scrollLeft=wrap(rail.scrollLeft);settle(900);rail.scrollBy({left:Number(button.dataset.seta)*(turn/cards.length)*(rail.clientWidth>900?2:1),behavior:calm.matches?'auto':'smooth'})}));
  pauseLabel(pause,stopped,'carrossel');
  pause.addEventListener('click',()=>{stopped=!stopped;pauseLabel(pause,stopped,'carrossel');if(stopped)release();else run()});
  new ResizeObserver(measure).observe(rail);measure();run();
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible)motion?.pause();else if(motion)motion.play();else settle(0)}).observe(rail);
- /* As fotos carregam juntas quando o carrossel está chegando na tela, para nenhum cartão entrar vazio. */
- new IntersectionObserver(([entry],observer)=>{if(!entry.isIntersecting)return;observer.disconnect();rail.querySelectorAll('img').forEach(img=>{img.loading='eager'})},{rootMargin:'600px'}).observe(rail);
+ /* As fotos entram aos poucos, bem antes de aparecer, e as repetições do mesmo cartão carregam juntas. */
+ const photos=[...track.querySelectorAll('img')],key=img=>img.dataset.src||img.getAttribute('src'),waiting=new Set(photos.map(key));let near=false,lastCheck=0;
+ function loadAhead(force){
+  if(!near||!waiting.size||(!force&&performance.now()-lastCheck<150))return;lastCheck=performance.now();
+  const wanted=new Set(photos.filter(img=>{const box=img.getBoundingClientRect();return box.right>-900&&box.left<innerWidth+1500}).map(key));
+  for(const img of photos)if(waiting.has(key(img))&&wanted.has(key(img))){img.loading='eager';if(img.dataset.src){img.srcset=img.dataset.srcset;img.src=img.dataset.src}}
+  for(const src of wanted)waiting.delete(src);
+ }
+ new IntersectionObserver(([entry])=>{near=entry.isIntersecting;loadAhead(true)},{rootMargin:'600px'}).observe(rail);
+ const loader=setInterval(()=>{loadAhead(true);if(!waiting.size)clearInterval(loader)},5000);
 }
 if(rail){
  $('.setas').hidden=false;

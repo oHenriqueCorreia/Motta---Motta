@@ -44,16 +44,16 @@ for(const width of [390,1440,2560])test(`carrossel sem fim em ${width}px: gira, 
  await page.addInitScript(()=>localStorage.setItem('mm-consent',JSON.stringify({version:1,analytics:false,marketing:false,at:Date.now()})));
  {
   await page.setViewportSize({width,height:900});await page.goto('/');const rail=page.locator('#trilho'),left=()=>rail.evaluate(e=>e.scrollLeft-new DOMMatrix(getComputedStyle(e.firstElementChild).transform).m41);
-  await rail.scrollIntoViewIfNeeded();await expect(rail.locator('li')).toHaveCount(36);
+  await rail.scrollIntoViewIfNeeded();await expect(rail.locator('li:not([aria-hidden])')).toHaveCount(29);await expect(rail).toHaveClass(/em-loop/);await expect(rail.locator('li')).toHaveCount(29+2*Math.max(10,Math.ceil(width/await rail.locator('li').first().evaluate(e=>e.offsetWidth))+2));
   expect(await rail.evaluate(e=>e.firstElementChild.getAnimations().length)).toBe(1);
-  const turn=await rail.evaluate(e=>{const list=e.firstElementChild.children;return list[12].offsetLeft-list[0].offsetLeft}),first=await left();
+  const turn=await rail.evaluate(e=>{const list=[...e.firstElementChild.children],start=list.findIndex(l=>!l.ariaHidden);return list[start+29].offsetLeft-list[start].offsetLeft}),first=await left();
   await expect.poll(async()=>(await left()-first+turn)%turn).toBeGreaterThan(10);
   // Encostar o dedo troca a animação pela rolagem normal sem nenhum cartão sair do lugar.
   const jump=await rail.evaluate(e=>{const step=e.firstElementChild.children[1].offsetLeft-e.firstElementChild.children[0].offsetLeft,phase=()=>((e.firstElementChild.children[0].getBoundingClientRect().left%step)+step)%step,a=phase();e.dispatchEvent(new Event('touchstart'));const b=phase(),gap=Math.abs(a-b);e.dispatchEvent(new Event('touchend'));return Math.min(gap,step-gap)});
   expect(jump).toBeLessThan(1.5);await expect.poll(()=>rail.evaluate(e=>e.firstElementChild.getAnimations().length)).toBe(1);
   // Perto do fim da volta, a posição recomeça e nunca aparece espaço vazio na direita.
-  const range=await rail.evaluate(async e=>{const list=e.firstElementChild.children,turn=list[12].offsetLeft-list[0].offsetLeft;e.dispatchEvent(new KeyboardEvent('keydown'));e.scrollLeft=turn*2-20;await new Promise(r=>setTimeout(r,1600));return {turn,left:e.scrollLeft-new DOMMatrix(getComputedStyle(e.firstElementChild).transform).m41,view:e.clientWidth}});
-  expect(range.left).toBeLessThan(range.turn*1.2);expect(range.view).toBeLessThanOrEqual(range.turn*2);
+  const range=await rail.evaluate(async e=>{const list=[...e.firstElementChild.children],start=list.findIndex(l=>!l.ariaHidden),turn=list[start+29].offsetLeft-list[start].offsetLeft;e.dispatchEvent(new KeyboardEvent('keydown'));e.scrollLeft=list[start+29].offsetLeft+200;await new Promise(r=>setTimeout(r,1600));return {turn,left:e.scrollLeft-new DOMMatrix(getComputedStyle(e.firstElementChild).transform).m41,view:e.clientWidth}});
+  expect(range.left).toBeLessThan(range.turn);expect(range.view).toBeLessThanOrEqual(range.turn*2);
   await page.getByRole('button',{name:'Pausar carrossel'}).click();await page.waitForTimeout(150);const still=await left();await page.waitForTimeout(400);expect(await left()).toBe(still);
   await page.getByRole('button',{name:'Próximos serviços'}).click();await expect.poll(left).toBeGreaterThan(still+200);
  }

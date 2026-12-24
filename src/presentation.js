@@ -34,14 +34,31 @@ const highlights=[
  ['Troca de torneira','Cozinha, banheiro ou área de serviço.','torneira','troca-de-torneira'],
  ['Instalação de suporte de TV','A TV na parede, na altura certa.','tv','instalacao-de-suporte-de-tv'],
  ['Instalação de ventilador','Ventilador de teto ou de parede.','ventilador','instalacao-de-ventilador'],
- ['Tomadas e interruptores','Troca de peças soltas ou danificadas.','tomadas','servicos-eletricos'],
- ['Instalação de luminária','Plafons, pendentes e spots.','luminaria','servicos-eletricos'],
  ['Montagem de móveis','Móveis novos ou depois da mudança.','moveis','instalacoes-residenciais'],
+ ['Reparo de vazamento','Pias, conexões e tubos aparentes.','vazamento','servicos-hidraulicos'],
+ ['Troca de tomada','Tomadas soltas, antigas ou danificadas.','tomadas','servicos-eletricos'],
+ ['Instalação de prateleira','Bem fixada e no nível.','prateleira','instalacoes-residenciais'],
+ ['Troca de fechadura','Portas internas e externas.','fechadura','manutencao-residencial'],
+ ['Instalação de luminária','Plafons, pendentes e spots.','luminaria','servicos-eletricos'],
+ ['Conserto de descarga','Descarga fraca, travada ou vazando.','descarga','servicos-hidraulicos'],
+ ['Instalação de cortina','Varões, trilhos e suportes.','cortina','instalacoes-residenciais'],
+ ['Pequenas pinturas','Retoques e acabamentos.','pintura','manutencao-residencial'],
+ ['Instalação de interruptor','Troca do antigo ou ponto já existente.','interruptor','servicos-eletricos'],
  ['Troca de sifão','Pia de cozinha ou banheiro.','sifao','servicos-hidraulicos'],
+ ['Instalação de quadro','Alinhado e na altura que você quer.','quadro','instalacoes-residenciais'],
+ ['Reparo em porta','Dobradiças, folgas e portas raspando.','porta','manutencao-residencial'],
  ['Troca de disjuntor','Avaliação e troca no quadro de luz.','disjuntor','servicos-eletricos'],
- ['Troca de fechadura','Fechaduras e ajustes em portas.','fechadura','manutencao-residencial'],
+ ['Instalação de ducha','Ducha higiênica no banheiro.','ducha','servicos-hidraulicos'],
+ ['Instalação de varal','Varal de parede ou de teto.','varal','instalacoes-residenciais'],
+ ['Aplicação de silicone','Vedação de pias, cubas e bancadas.','silicone','manutencao-residencial'],
  ['Instalação de campainha','Modelos simples ou com vídeo.','campainha','servicos-eletricos'],
- ['Pequenas pinturas','Retoques e acabamentos.','pintura','manutencao-residencial']
+ ['Instalação de registro','Troca de registros e acabamentos.','registro','servicos-hidraulicos'],
+ ['Instalação de acessórios','Porta-toalhas, ganchos e suportes.','acessorios','instalacoes-residenciais'],
+ ['Ajuste de armário','Portas desalinhadas e dobradiças.','armario','manutencao-residencial'],
+ ['Instalação de sensor','Sensor de presença para iluminação.','sensor','servicos-eletricos'],
+ ['Pequenos reparos hidráulicos','Trocas, ajustes e conexões.','hidraulica','servicos-hidraulicos'],
+ ['Manutenção de apartamento','Consertos e ajustes em uma só visita.','apartamento','manutencao-residencial'],
+ ['Lista de reparos','Vários consertos? Mande tudo junto.','reparos','marido-de-aluguel']
 ];
 export function icon(name){if(name==='whatsapp')return whatsappIcon;return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon"><path d="${paths[name]||paths.house}"/></svg>`;}
 export const waUrl=(settings,message='Olá! Encontrei a Mota e Motta pelo site e gostaria de solicitar um orçamento.')=>`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(message)}`;
@@ -62,7 +79,7 @@ export function context(data,route) {
  // The home shows only the four questions that matter most before asking for a quote.
  const mainFaqs=[5,6,9,10].map(i=>faqs.find(f=>f.id===`faq-${i}`)).filter(Boolean),homeFaqs=mainFaqs.length===4?mainFaqs:faqs.slice(0,4);
  // Specific services use their own photo unless another one was chosen in the panel.
- const ownPhoto=highlights.find(([, , ,page])=>page===entry.slug&&!entry.isCategory),photo=ownPhoto&&entry.image===`/images/${entry.category}.webp`?`/images/servicos/${ownPhoto[2]}.webp?v=${assetVersion}`:entry.image;
+ const ownPhoto=highlights.find(([, , ,page])=>page===entry.slug&&!entry.isCategory&&page!=='marido-de-aluguel'),photo=ownPhoto&&entry.image===`/images/${entry.category}.webp`?`/images/servicos/${ownPhoto[2]}.webp?v=${assetVersion}`:entry.image;
  const shownFaqs=home?homeFaqs:faqs;
  const quote=subject=>waUrl(settings,`Olá! Vim pelo site da Mota e Motta e gostaria de um orçamento: ${subject}.`);
  const cards=highlights.filter(([, , ,page])=>services.some(s=>s.slug===page)).map(([name,text,image,page])=>({key:image,name,text,image:`/images/servicos/${image}.webp?v=${assetVersion}`,imageSmall:`/images/servicos/${image}-600.webp?v=${assetVersion}`,page:`/${page}`,wa:quote(name)}));
